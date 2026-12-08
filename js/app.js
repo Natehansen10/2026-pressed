@@ -5,6 +5,8 @@ import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js';
 import { store } from './store.js';
 import { sound } from './sound.js';
 import { initTakeover } from './takeover.js';
+import { markEls } from './marks.js';
+import { narration } from './narration.js';
 import { initPlant, crate } from './plant.js';
 
 const html = document.documentElement;
@@ -145,7 +147,8 @@ function initScroll() {
   const sda = CSS.supports && CSS.supports('animation-timeline: scroll()');
   if (sda) html.classList.add('sda');
   const darks = $$('[data-nav="dark"]');
-  const storyDisc = $('.story-disc'), story = $('#story');
+  const story = $('#story'), photo = $('.story-photo', story);
+  const deskMQ = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
   const ease = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
   Scroll.add(y => {
     const vh = innerHeight, p = y / vh;
@@ -166,10 +169,11 @@ function initScroll() {
     let dark = false;
     for (const s of darks) { const r = s.getBoundingClientRect(); if (r.top <= 40 && r.bottom >= 40) { dark = true; break; } }
     nav.classList.toggle('on-dark', dark);
-    if (storyDisc && !reduced()) {
+    // headshot parallax: desktop only, a few pixels, never with reduced motion
+    if (photo && !reduced() && deskMQ.matches) {
       const r = story.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < vh) storyDisc.style.transform = `rotate(${((vh - r.top) * 0.06).toFixed(2)}deg)`;
-    }
+      if (r.bottom > 0 && r.top < vh) photo.style.setProperty('--py', Math.max(-22, Math.min(22, (r.top + r.height / 2 - vh / 2) * -0.025)).toFixed(1) + 'px');
+    } else if (photo) photo.style.removeProperty('--py');
   });
 }
 
@@ -210,6 +214,8 @@ function buildStory() {
   $('#storyEyebrow').textContent = SITE.story.eyebrow;
   $('#story-title').textContent = SITE.story.headline;
   $('#storyBody').replaceChildren(...SITE.story.body.map(t => h('p', { text: t })));
+  const img = $('.story-photo img');
+  if (img) { const on = () => img.closest('.story-photo').classList.add('is-loaded'); if (img.complete && img.naturalWidth) on(); else img.addEventListener('load', on, { once: true }); }
 }
 
 const PLAY_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4l8.4-5.2z" fill="currentColor"/></svg>';
@@ -222,6 +228,7 @@ function buildTracklist() {
     recs.forEach(rec => {
       const t = THEMES[rec.theme];
       const card = h('article', { class: 'd-card', role: 'listitem', 'data-record': rec.id, style: `--t-600:${t.a600}` });
+      const meta = h('p', { class: 'd-meta' }, `Side ${rec.side} \u00b7 Track ${rec.track} \u00b7 ${rec.when}`, h('span', { class: 'd-dur', 'data-dur': rec.audio || '' }));
       const art = h('div', { class: 'd-art' }); art.innerHTML = sleeveHTML(rec, { label: true });
       const open = h('button', { type: 'button', 'aria-label': `${rec.title}. Open the record` }, rec.title);
       open.onclick = () => router.go('#/record/' + rec.id, { source: art });
@@ -229,15 +236,25 @@ function buildTracklist() {
       pill.innerHTML = PLAY_ICON + '<span class="pill-x"><span data-spins>Play</span></span>';
       pill.onclick = () => { autoplay = rec.id; router.go('#/record/' + rec.id, { source: art }); };
       card.append(art,
-        h('p', { class: 'd-meta', text: `Side ${rec.side} \u00b7 Track ${rec.track} \u00b7 ${rec.when}` }),
+        meta,
         h('h4', { class: 'd-title serif' }, open),
         h('p', { class: 'd-line', text: rec.line }),
         h('p', { class: 'd-why', text: '\u201c' + rec.why + '\u201d' }),
+        rec.marks && rec.marks.length ? h('div', { class: 'd-marks' }, h('span', { class: 'sr-only', text: 'Featuring ' }), markEls(rec, { scale: 0.62, links: false })) : null,
         h('div', { class: 'd-acts' }, pill, h('span', { class: 'you', 'data-you': '' })));
       list.append(card);
     });
     wrap.append(list);
   });
+  // narration length shows once it is known (metadata only, probed when the tracklist is near)
+  const durs = $$('[data-dur]', wrap).filter(x => x.dataset.dur);
+  const showDur = (src, d) => durs.forEach(x => { if (x.dataset.dur === src) x.textContent = isFinite(d) && d > 0 ? ` \u00b7 ${narration.fmt(d)}` : ''; });
+  narration.on('duration', showDur);
+  if (durs.length) {
+    const probe = () => durs.forEach(x => narration.probe(x.dataset.dur));
+    if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); probe(); } }, { rootMargin: '600px 0px' }); io.observe(wrap); }
+    else probe();
+  }
   spinSubs.add(s => {
     $$('.d-card', wrap).forEach(c => {
       const id = c.dataset.record, n = s ? s[id] || 0 : 0;

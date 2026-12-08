@@ -3,7 +3,8 @@ import { storage } from './util.js';
 
 const KEY = 'yir.sound';
 let enabled = storage.get(KEY) === 'on';
-let ctx = null, master = null, crackle = null, crackleGain = null, playing = false;
+let ctx = null, master = null, crackle = null, crackleGain = null, playing = false, ducked = false;
+const level = () => (ducked ? 0.14 : 0.55); // the crackle sits quietly under a narration
 const subs = new Set();
 
 function ensure() {
@@ -39,7 +40,7 @@ function startCrackle() {
   crackleGain = ctx.createGain(); crackleGain.gain.value = 0;
   crackle.connect(hp).connect(lpf).connect(crackleGain).connect(master);
   crackle.start();
-  crackleGain.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 0.8);
+  crackleGain.gain.linearRampToValueAtTime(level(), ctx.currentTime + 0.8);
 }
 function stopCrackle() {
   if (!crackle || !ctx) return;
@@ -78,5 +79,11 @@ export const sound = {
   },
   needleDown() { playing = true; if (!enabled) return; thump(1); setTimeout(() => { if (playing) startCrackle(); }, 180); },
   needleUp() { playing = false; stopCrackle(); },
+  duck(on) {
+    ducked = !!on;
+    if (!crackleGain || !ctx) return;
+    const g = crackleGain.gain, t = ctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(level(), t + 0.4);
+  },
   press() { if (enabled) { thump(1.25); setTimeout(() => thump(0.5), 140); } },
 };

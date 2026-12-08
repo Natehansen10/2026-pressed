@@ -2,10 +2,12 @@
   Record takeover: camera zoom on the wall, sleeve FLIP into the stage, vinyl slides out,
   liner notes wipe in. Also runs "Play the year" as auto-advancing story slides.
 */
-import { RECORDS, THEMES } from '../data/moments.js';
+import { RECORDS, THEMES, SITE } from '../data/moments.js';
 import { $, $$, h, esc, reduced, applyTheme, clearTheme, daysUntil, fmt } from './util.js';
 import { sleeveHTML, vinylHTML } from './sleeves.js';
 import { sound } from './sound.js';
+import { markEls } from './marks.js';
+import { narration } from './narration.js';
 
 const END_THEME = { light: '#f3e7dc', dark: '#24100b', a400: '#e9b68f', a500: '#b4593b', a600: '#7a2a1a', cover: '#24100b' };
 const ICON = {
@@ -14,6 +16,7 @@ const ICON = {
   prev: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   next: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   close: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  text: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
   skip: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l6 5-6 5zM10 3l6 5-6 5z" fill="currentColor" transform="scale(.82) translate(1 2)"/></svg>',
 };
 const TONEARM = `<svg class="tonearm" viewBox="0 0 200 300" aria-hidden="true">
@@ -30,6 +33,13 @@ const TONEARM = `<svg class="tonearm" viewBox="0 0 200 300" aria-hidden="true">
 let root, els = {}, api = {};
 let state = { open: false, id: null, story: false, end: false, playing: false, sourceTile: null, lastFocus: null, busy: false };
 let storyAnim = null, userPaused = false, holdPaused = false;
+// narration: voice = the open record (or intro) has a usable audio file
+let voice = false, voiceSrc = '', pendingCount = false, readOpen = false, readUser = false, readTouched = 0;
+const VOICE_BAR = `<div class="tk-voice" data-voice hidden>
+      <span class="tk-t" data-el>0:00</span>
+      <div class="tk-scrub" role="slider" tabindex="0" aria-label="Narration position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00"><i></i><b></b></div>
+      <span class="tk-t" data-tot>--:--</span>
+    </div>`;
 const idx = id => RECORDS.findIndex(r => r.id === id);
 
 export function initTakeover(opts) {
@@ -59,15 +69,34 @@ export function initTakeover(opts) {
     <p class="tk-line" style="--i:2"></p>
     <blockquote class="tk-why" style="--i:3"><p></p><cite>Nate, on why it made the record</cite></blockquote>
     <dl class="tk-nums" style="--i:4"></dl>
-    <figure class="tk-photo" style="--i:5"></figure>
+    <div class="tk-feat" style="--i:5"><p class="tk-feat-h">Featuring</p><div class="tk-marks"></div></div>
+    <div class="tk-read" style="--i:6">
+      <button class="tk-read-btn" type="button" data-act="read" aria-expanded="false" aria-controls="tkScript">${ICON.text}<span>Read along</span></button>
+      <div class="tk-script" id="tkScript" role="region" aria-label="Transcript" tabindex="0" hidden><p></p></div>
+    </div>
+    <figure class="tk-photo" style="--i:7"></figure>
   </div>
   <div class="tk-ctrl">
+    ${VOICE_BAR}
     <button class="btn btn-icon" type="button" data-act="prev">${ICON.prev}</button>
     <button class="btn btn-primary" type="button" data-act="play" aria-pressed="false">${ICON.play}<span>Play</span></button>
     <button class="btn btn-icon" type="button" data-act="next">${ICON.next}</button>
     <span class="spacer"></span>
     <button class="btn btn-sm tk-story-only" type="button" data-act="skip">${ICON.skip}<span>Skip to the end</span></button>
   </div>
+  <section class="tk-intro" aria-labelledby="tkIntroTitle">
+    <div class="tk-intro-inner">
+      <p class="eyebrow">Play the year \u00b7 Intro</p>
+      <h2 class="serif" id="tkIntroTitle" tabindex="-1">2026, Pressed.</h2>
+      <p class="tk-intro-by">Nate Hansen</p>
+      <p class="tk-intro-script"></p>
+      ${VOICE_BAR}
+      <div class="acts">
+        <button class="btn btn-primary" type="button" data-act="play" aria-pressed="false">${ICON.play}<span>Play</span></button>
+        <button class="btn" type="button" data-act="next"><span>Start track one</span>${ICON.next}</button>
+      </div>
+    </div>
+  </section>
   <section class="tk-end" aria-labelledby="tkEndTitle">
     <div class="tk-end-inner">
       <div class="mini-sleeves" aria-hidden="true">${RECORDS.map(r => sleeveHTML(r)).join('')}</div>
@@ -88,6 +117,8 @@ export function initTakeover(opts) {
     why: $('.tk-why p', root), nums: $('.tk-nums', root), photo: $('.tk-photo', root),
     play: $('[data-act="play"]', root.querySelector('.tk-ctrl')), prev: $('.tk-ctrl [data-act="prev"]', root), next: $('.tk-ctrl [data-act="next"]', root),
     pauseBtn: $('[data-act="story-pause"]', root), soundBtn: $('[data-act="sound"]', root), endTitle: $('#tkEndTitle', root),
+    feat: $('.tk-feat', root), marks: $('.tk-marks', root), read: $('.tk-read', root), readBtn: $('.tk-read-btn', root), script: $('.tk-script', root),
+    voices: $$('[data-voice]', root), intro: $('.tk-intro', root), introTitle: $('#tkIntroTitle', root), introPlay: $('.tk-intro [data-act="play"]', root),
   };
 
   root.addEventListener('click', e => {
@@ -98,11 +129,12 @@ export function initTakeover(opts) {
   root.addEventListener('keydown', onKey);
   // Esc and Tab still work while focus is outside the dialog (mid-animation, after a mouse click)
   document.addEventListener('keydown', e => { if (state.open && !root.contains(e.target) && (e.key === 'Escape' || e.key === 'Tab')) onKey(e); });
-  sound.onChange(on => { els.soundBtn.setAttribute('aria-pressed', String(on)); els.soundBtn.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'; });
+  sound.onChange(syncSoundBtn);
+  initVoice();
 
   // swipe between records on touch
   let sx = 0, sy = 0, st = 0;
-  els.stage.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; st = Date.now(); if (state.story) { holdPaused = true; syncStory(); } });
+  els.stage.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; st = Date.now(); if (state.story && !voice) { holdPaused = true; syncStory(); } });
   addEventListener('pointerup', e => {
     if (!state.open) return;
     if (holdPaused) { holdPaused = false; syncStory(); }
@@ -110,7 +142,7 @@ export function initTakeover(opts) {
     if (quick && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) act(dx < 0 ? 'next' : 'prev');
   });
   // pause the story while reading with the pointer over the notes (desktop)
-  els.copy.addEventListener('mouseenter', () => { if (state.story) { holdPaused = true; syncStory(); } });
+  els.copy.addEventListener('mouseenter', () => { if (state.story && !voice) { holdPaused = true; syncStory(); } });
   els.copy.addEventListener('mouseleave', () => { if (state.story) { holdPaused = false; syncStory(); } });
   document.addEventListener('visibilitychange', syncStory);
   return { show, hide, get isOpen() { return state.open; }, get current() { return state.id; } };
@@ -131,6 +163,13 @@ function fill(rec) {
     const d = daysUntil(rec.countdown);
     if (d > 0) els.nums.append(h('div', {}, h('dt', { text: d === 1 ? 'day to race day' : 'days to race day' }), h('dd', { text: fmt(d) })));
   }
+  els.marks.replaceChildren(...markEls(rec));
+  els.feat.hidden = !els.marks.childElementCount;
+  els.script.querySelector('p').textContent = rec.script || '';
+  els.read.hidden = !rec.script;
+  setRead(readUser && !!rec.script);
+  const nx = RECORDS[i + 1];
+  setVoice(rec.audio, rec.title, nx && nx.audio);
   els.photo.replaceChildren();
   if (rec.photo) els.photo.append(h('img', { src: rec.photo, alt: `Photo for ${rec.title}`, loading: 'lazy' }));
   els.sleeve.innerHTML = sleeveHTML(rec, { label: true });
@@ -145,12 +184,149 @@ function fill(rec) {
 }
 
 function setPlaying(on, { count = true } = {}) {
+  if (voice) {
+    if (on) {
+      pendingCount = count && !!state.id && !state.intro;
+      narration.play().catch(err => {
+        if (!state.open) return;
+        pendingCount = false;
+        if (err && err.name === 'NotAllowedError') { reflect(false, false); if (state.story) setStoryPaused(true); }
+        else if (err && err.name === 'AbortError') { /* replaced by a newer load */ }
+        else voiceFailed();
+      });
+    } else { narration.pause(); reflect(false, false); }
+    return;
+  }
+  reflect(on, count);
+}
+function reflect(on, count) {
   state.playing = on;
   root.classList.toggle('is-playing', on);
-  els.play.setAttribute('aria-pressed', String(on));
-  els.play.innerHTML = (on ? ICON.pause : ICON.play) + `<span>${on ? 'Pause' : 'Play'}</span>`;
-  if (on) { sound.needleDown(); if (count && state.id) api.onPlay?.(state.id); }
+  [els.play, els.introPlay].forEach(b => { b.setAttribute('aria-pressed', String(on)); b.innerHTML = (on ? ICON.pause : ICON.play) + `<span>${on ? 'Pause' : 'Play'}</span>`; });
+  if (on) { sound.duck(voice); sound.needleDown(); if (count && state.id) api.onPlay?.(state.id); }
   else sound.needleUp();
+  // with a voice the story button mirrors the narration; the visitor's own pause choice (userPaused) is untouched
+  if (voice && state.story) { els.pauseBtn.setAttribute('aria-pressed', String(!on)); els.pauseBtn.querySelector('span').textContent = on ? 'Pause' : 'Resume'; }
+}
+function setStoryPaused(p, sync = true) {
+  userPaused = p;
+  els.pauseBtn.setAttribute('aria-pressed', String(p));
+  els.pauseBtn.querySelector('span').textContent = p ? 'Resume' : 'Pause';
+  if (sync) syncStory();
+}
+
+/* ---------------- narration ---------------- */
+function setVoice(src, title, next) {
+  voice = narration.usable(src);
+  voiceSrc = voice ? src : '';
+  root.classList.toggle('has-voice', voice);
+  els.voices.forEach(v => { v.hidden = !voice; });
+  narration.load(voiceSrc, { title });
+  if (voice) { showTime(0, narration.duration(src)); if (next) narration.prefetch(next); }
+  if (!voice && state.story) setStoryPaused(userPaused, false);
+  syncSoundBtn();
+}
+function voiceFailed() {
+  if (!voice) return;
+  const wasStory = state.story && !state.end, intro = state.intro;
+  voice = false; voiceSrc = '';
+  root.classList.remove('has-voice');
+  els.voices.forEach(v => { v.hidden = true; });
+  syncSoundBtn();
+  if (intro) { leaveIntro(); return; }
+  setRead(true);
+  if (state.story) setStoryPaused(userPaused, false);
+  if (wasStory && !storyAnim && root.classList.contains('is-ready')) { reflect(true, false); startStory(); }
+}
+function showTime(t, d) {
+  const ok = isFinite(d) && d > 0, p = ok ? Math.min(1, t / d) : 0;
+  els.voices.forEach(v => {
+    v.querySelector('[data-el]').textContent = narration.fmt(t);
+    v.querySelector('[data-tot]').textContent = narration.fmt(ok ? d : NaN);
+    const sc = v.querySelector('.tk-scrub');
+    sc.style.setProperty('--v', p.toFixed(4));
+    sc.setAttribute('aria-valuemax', String(ok ? Math.round(d) : 0));
+    sc.setAttribute('aria-valuenow', String(Math.round(t)));
+    sc.setAttribute('aria-valuetext', ok ? `${narration.fmt(t)} of ${narration.fmt(d)}` : narration.fmt(t));
+  });
+  if (state.story && !state.intro && !state.end) { const li = els.progress[idx(state.id)]; if (li) li.style.setProperty('--p', p.toFixed(4)); }
+  if (readOpen && state.playing && Date.now() - readTouched > 4000) {
+    const sc = els.script, max = sc.scrollHeight - sc.clientHeight;
+    if (max > 4) sc.scrollTop = Math.round(max * p);
+  }
+}
+function setRead(open) {
+  readOpen = open;
+  els.script.hidden = !open;
+  els.readBtn.setAttribute('aria-expanded', String(open));
+  els.readBtn.querySelector('span').textContent = open ? 'Hide transcript' : 'Read along';
+}
+function syncSoundBtn() {
+  const b = els.soundBtn; if (!b) return;
+  const on = voice ? !narration.muted : sound.enabled;
+  b.setAttribute('aria-pressed', String(on));
+  b.querySelector('span').textContent = voice ? (on ? 'Voice on' : 'Voice muted') : (on ? 'Sound on' : 'Sound off');
+}
+function initVoice() {
+  narration.on('state', on => {
+    if (!state.open || !voice) return;
+    if (on === state.playing) return;
+    reflect(on, on && pendingCount); if (on) pendingCount = false;
+  });
+  narration.on('time', (t, d) => { if (state.open && voice) showTime(t, d); });
+  narration.on('ended', src => {
+    if (!state.open || !voice || src !== voiceSrc) return;
+    if (state.intro) { leaveIntro(); return; }
+    if (state.story && !state.end) act('next');
+  });
+  narration.on('error', src => { if (state.open && voice && src === voiceSrc) voiceFailed(); });
+  narration.setHandlers({
+    play: () => { if (state.open && !state.playing) setPlaying(true); },
+    pause: () => { if (state.open && state.playing) setPlaying(false); },
+    nexttrack: () => state.open && act('next'),
+    previoustrack: () => state.open && act('prev'),
+    seekto: d => narration.seek(d.seekTime),
+  });
+  els.script.addEventListener('wheel', () => { readTouched = Date.now(); }, { passive: true });
+  els.script.addEventListener('pointerdown', () => { readTouched = Date.now(); });
+  els.voices.forEach(v => {
+    const sc = v.querySelector('.tk-scrub');
+    let drag = false;
+    const at = e => { const r = sc.getBoundingClientRect(); narration.seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (narration.total || 0)); };
+    sc.addEventListener('pointerdown', e => { e.stopPropagation(); drag = true; sc.setPointerCapture?.(e.pointerId); sc.classList.add('is-drag'); at(e); });
+    sc.addEventListener('pointermove', e => { if (drag) at(e); });
+    const end = () => { drag = false; sc.classList.remove('is-drag'); };
+    sc.addEventListener('pointerup', end); sc.addEventListener('pointercancel', end);
+    sc.addEventListener('keydown', e => {
+      const d = narration.total || 0, t = narration.time;
+      const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -15, PageUp: 15 }[e.key];
+      if (step != null) narration.seek(t + step);
+      else if (e.key === 'Home') narration.seek(0);
+      else if (e.key === 'End') narration.seek(Math.max(0, d - 0.25));
+      else return;
+      e.preventDefault(); e.stopPropagation();
+    });
+  });
+}
+
+/* ---------------- intro title card (only when SITE.intro has audio) ---------------- */
+function enterIntro() {
+  state.intro = true;
+  applyTheme(document.documentElement, END_THEME);
+  root.classList.add('is-intro');
+  $('.tk-intro-script', root).textContent = SITE.intro.script;
+  els.where.textContent = 'Play the year \u00b7 Intro';
+  setVoice(SITE.intro.audio, '2026, Pressed. Intro', RECORDS[0].audio);
+}
+function leaveIntro() {
+  if (!state.intro) return;
+  state.intro = false;
+  narration.pause(); reflect(false, false);
+  root.classList.remove('is-intro');
+  const rec = RECORDS.find(r => r.id === state.id);
+  fill(rec);
+  els.title.focus({ preventScroll: true });
+  if (state.story) { setPlaying(true); startStory(); }
 }
 function togglePlay() { if (state.open && !state.end) setPlaying(!state.playing); }
 
@@ -166,10 +342,12 @@ function show(id, { story = false, source = null } = {}) {
     switchTo(rec);
     return;
   }
-  openShell(rec, { story, source });
+  state.intro = false;
+  const intro = story && rec.id === RECORDS[0].id && SITE.intro && narration.usable(SITE.intro.audio);
+  openShell(rec, { story, source, intro });
 }
 
-function openShell(rec, { story, source }) {
+function openShell(rec, { story, source, intro = false }) {
   state.open = true; state.story = story; state.end = false; state.id = rec ? rec.id : null;
   const ae = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   state.lastFocus = ae || (source && (source.closest?.('button') || source.closest?.('.d-card')?.querySelector('.d-title button') || source.closest?.('.ch-row')?.querySelector('button'))) || null;
@@ -181,6 +359,7 @@ function openShell(rec, { story, source }) {
   root.hidden = false;
   root.classList.remove('is-in', 'is-ready', 'is-out', 'is-playing', 'is-end', 'is-solid');
   if (rec) fill(rec);
+  if (intro) enterIntro();
   const hero = $('#hero');
   const tile = source && source.closest?.('.tile');
   const heroVisible = scrollY < innerHeight * 0.25;
@@ -229,6 +408,7 @@ function land() {
     if (!state.open) return;
     root.classList.add('is-ready');
     if (state.end) return;
+    if (state.intro) { els.introTitle.focus({ preventScroll: true }); setPlaying(true); return; }
     (state.story ? els.title : els.play).focus({ preventScroll: true });
     if (state.story) { setPlaying(true); startStory(); }
     else if (api.consumeAutoplay?.(state.id)) setPlaying(true);
@@ -237,6 +417,7 @@ function land() {
 
 function switchTo(rec) {
   stopStory();
+  if (state.intro) { state.intro = false; root.classList.remove('is-intro'); }
   const wasPlaying = state.playing;
   if (state.playing) setPlaying(false);
   state.id = rec.id;
@@ -262,7 +443,9 @@ function switchTo(rec) {
 function hide() {
   if (!state.open) return;
   stopStory();
-  if (state.playing) setPlaying(false, { count: false });
+  narration.stop(); pendingCount = false;
+  if (state.playing) reflect(false, false);
+  state.intro = false; root.classList.remove('is-intro');
   const html = document.documentElement, hero = $('#hero'), grid = $('#grid');
   root.classList.remove('is-ready', 'is-out', 'is-in', 'is-end');
   hero.classList.remove('is-active');
@@ -290,6 +473,7 @@ function storyDuration(rec) {
 }
 function startStory() {
   stopStory();
+  if (voice) return; // the narration drives the progress and advances on 'ended'
   const i = idx(state.id); if (i < 0) return;
   const bar = els.progress[i].querySelector('i');
   storyAnim = bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: storyDuration(RECORDS[i]), easing: 'linear', fill: 'forwards' });
@@ -307,6 +491,8 @@ function syncStory() {
 function goEnd() {
   stopStory();
   if (state.playing) setPlaying(false, { count: false });
+  if (state.intro) { state.intro = false; root.classList.remove('is-intro'); }
+  setVoice('', '');
   state.end = true; state.story = true;
   applyTheme(document.documentElement, END_THEME);
   els.progress.forEach(li => { li.className = 'is-done'; });
@@ -323,23 +509,30 @@ function act(a) {
   switch (a) {
     case 'close': api.closeRoute(); break;
     case 'play': togglePlay(); break;
-    case 'sound': sound.toggle(); break;
+    case 'sound':
+      if (voice) { narration.muted = !narration.muted; syncSoundBtn(); }
+      else sound.toggle();
+      break;
+    case 'read':
+      setRead(!readOpen); readUser = readOpen;
+      if (readOpen) { els.script.scrollTop = 0; const cb = els.copy.getBoundingClientRect(), sb = els.script.getBoundingClientRect(); if (sb.bottom > cb.bottom - 8) els.copy.scrollTo({ top: els.copy.scrollTop + sb.bottom - cb.bottom + 24, behavior: reduced() ? 'auto' : 'smooth' }); }
+      break;
     case 'prev':
+      if (state.intro) { narration.seek(0); setPlaying(true); break; }
       if (state.end) { api.go('#/play/' + RECORDS[6].id, { replace: true }); break; }
       if (i > 0) api.go(`#/${state.story ? 'play' : 'record'}/${RECORDS[i - 1].id}`, { replace: true });
-      else if (state.story) startStory();
+      else if (state.story) { if (voice) { narration.seek(0); setPlaying(true); } else startStory(); }
       break;
     case 'next':
       if (state.end) break;
+      if (state.intro) { leaveIntro(); break; }
       if (i < RECORDS.length - 1) api.go(`#/${state.story ? 'play' : 'record'}/${RECORDS[i + 1].id}`, { replace: true });
       else if (state.story) api.go('#/play/end', { replace: true });
       break;
     case 'skip': api.go('#/play/end', { replace: true }); break;
     case 'story-pause':
-      userPaused = !userPaused;
-      els.pauseBtn.setAttribute('aria-pressed', String(userPaused));
-      els.pauseBtn.querySelector('span').textContent = userPaused ? 'Resume' : 'Pause';
-      syncStory(); break;
+      if (voice) { setPlaying(!state.playing); break; }
+      setStoryPaused(!userPaused); break;
     case 'to-charts': api.closeRoute(); setTimeout(() => api.scrollTo('charts'), reduced() ? 0 : 560); break;
     case 'to-plant': api.closeRoute(); setTimeout(() => api.scrollTo('plant'), reduced() ? 0 : 560); break;
     case 'replay': api.go('#/play/' + RECORDS[0].id, { replace: true }); break;
