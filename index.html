@@ -49,7 +49,7 @@
 </script>
 <script src="config.js"></script>
 <script type="module" src="js/app.js"></script>
-<script nomodule>document.documentElement.className = 'js-failed';</script>
+<script nomodule>window.__yirFail && window.__yirFail();</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"2026, Pressed.","author":{"@type":"Person","name":"Nate Hansen","url":"https://nate-hansen-portfolio.vercel.app/"},"about":"Nate Hansen's 2026 year in review, as a record collection"}</script>
 </head>
 <body>
@@ -151,7 +151,7 @@
       <form class="plant-form" id="plantForm" novalidate>
         <div class="field">
           <div class="field-top"><label for="pTitle">The best track of your 2026</label><span class="counter" id="pCount" aria-live="off">0 / 48</span></div>
-          <input id="pTitle" name="title" type="text" autocomplete="off" autocapitalize="sentences" spellcheck="true" dir="auto" enterkeyhint="done" placeholder="The summer we finally moved" aria-describedby="pHint pErr" required>
+          <input id="pTitle" name="title" type="text" maxlength="96" autocomplete="off" autocapitalize="sentences" spellcheck="true" dir="auto" enterkeyhint="done" placeholder="The summer we finally moved" aria-describedby="pHint pErr" required>
           <p class="hint" id="pHint">A moment, a win, a song, a person. 2 to 48 characters. No links or contact info, it is a public crate.</p>
           <p class="err" id="pErr" role="alert"></p>
         </div>
@@ -176,7 +176,7 @@
     </div>
   </section>
 
-  <section class="section crate" id="crate" aria-labelledby="crate-title">
+  <section class="section crate" id="crate" aria-labelledby="crate-title" tabindex="-1">
     <header class="sec-head">
       <p class="eyebrow">The crate</p>
       <h2 class="serif sec-title reveal" id="crate-title">Pressed by visitors</h2>
@@ -206,35 +206,6 @@
   </section>
 </main>
 
-<footer class="footer theme-dark" id="footer" data-nav="dark">
-  <div class="footer-cta">
-    <p class="eyebrow">Side B ends here</p>
-    <h2 class="serif footer-title reveal">Thanks for listening.</h2>
-    <p class="footer-lede">Every year has a story. This was mine. Press yours, then send it to someone who was in it.</p>
-    <a class="btn btn-paper btn-big" href="#plant" data-scroll="plant"><span>Press yours</span></a>
-  </div>
-  <div class="console" id="console">
-    <div class="blob" id="blob" aria-hidden="true"></div>
-    <div class="console-grid">
-      <div class="console-about">
-        <p class="eyebrow">2026, Pressed.</p>
-        <p>Nate Hansen. Master of Accountancy student at BYU, graduating April 2027.</p>
-      </div>
-      <div class="v-rule" aria-hidden="true"></div>
-      <nav class="links" aria-label="Footer">
-        <div><h3>This record</h3><a href="#tracklist" data-scroll="tracklist">Tracklist</a><a href="#charts" data-scroll="charts">The charts</a><a href="#crate" data-scroll="crate">The crate</a></div>
-        <div><h3>Elsewhere</h3><a href="https://nate-hansen-portfolio.vercel.app/" target="_blank" rel="noopener">Portfolio<span class="sr-only"> (opens in a new tab)</span></a><a href="#plant" data-scroll="plant">Press yours</a><a href="#top" data-scroll="top">Back to top</a></div>
-      </nav>
-    </div>
-    <div class="legal">
-      <span>Designed and built by Nate Hansen with Claude. Design inspired by acquired.fm.</span>
-      <span>every year has a story.</span>
-    </div>
-  </div>
-</footer>
-
-<div class="takeover" id="takeover" role="dialog" aria-modal="true" aria-labelledby="tkTitle" hidden></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="fallback" id="fallback"></div>
 
 <noscript data-fallback>
@@ -254,5 +225,41 @@
     <p><a href="https://nate-hansen-portfolio.vercel.app/">Nate Hansen's portfolio</a></p>
   </div>
 </noscript>
+
+<footer class="footer theme-dark" id="footer" data-nav="dark">
+  <div class="footer-cta">
+    <p class="eyebrow">Side B ends here</p>
+    <h2 class="serif footer-title reveal">Thanks for listening.</h2>
+    <p class="footer-lede">Every year has a story. This was mine. Press yours, then send it to someone who was in it.</p>
+    <a class="btn btn-paper btn-big" href="#plant" data-scroll="plant"><span>Press yours</span></a>
+  </div>
+  <div class="console" id="console">
+    <div class="blob" id="blob" aria-hidden="true"></div>
+    <div class="console-grid">
+      <div class="console-about">
+        <p class="eyebrow">2026, Pressed.</p>
+        <p>Nate Hansen. Master of Accountancy student at BYU, graduating April 2027.</p>
+        <details class="how">
+          <summary><span>How this was made</span></summary>
+          <p>Built by Nate with Claude as a plain static site: HTML, CSS and a little JavaScript on GitHub Pages. Spins and pressings live in a small Supabase database.</p>
+          <p>No tracking, no cookies, no accounts. A pressing stores only its title, month, color and sleeve. What you played stays in this browser.</p>
+        </details>
+      </div>
+      <div class="v-rule" aria-hidden="true"></div>
+      <nav class="links" aria-label="Footer">
+        <div><h3>This record</h3><a href="#tracklist" data-scroll="tracklist">Tracklist</a><a href="#charts" data-scroll="charts">The charts</a><a href="#crate" data-scroll="crate">The crate</a></div>
+        <div><h3>Elsewhere</h3><a href="https://nate-hansen-portfolio.vercel.app/" target="_blank" rel="noopener">Portfolio<span class="sr-only"> (opens in a new tab)</span></a><a href="#plant" data-scroll="plant">Press yours</a><a href="#top" data-scroll="top">Back to top</a></div>
+      </nav>
+    </div>
+    <div class="legal">
+      <span>Designed and built by Nate Hansen with Claude. Design inspired by acquired.fm.</span>
+      <span>every year has a story.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="takeover" id="takeover" role="dialog" aria-modal="true" aria-labelledby="tkTitle" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 </body>
 </html>

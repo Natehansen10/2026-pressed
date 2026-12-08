@@ -40,9 +40,12 @@ With `config.js` blank the site runs in local mode: spins and pressings are save
 
 - `?mock=remote` simulates the remote backend with latency and occasional failures.
 - `?mock=remote&fail=1` forces every remote call to fail (error and retry states).
+- `?mock=local` forces local mode even when `config.js` is filled in.
+
+Mock and local modes keep their own "what I played" and "my pressings" lists, so testing never blocks a real first spin.
 
 ## Deploy to GitHub Pages
 
 All paths are relative, so it works under a subpath. If the repo is not named `2026-pressed`, replace `https://natehansen10.github.io/2026-pressed/` in `index.html` (canonical and Open Graph tags) and `config.js` (`siteUrl`).
 
-`cover.html` renders the share images (`?og`, `?cover`, `?icon`, `?sheet`). It is a tool, not part of the site.
+`cover.html` renders the share images (`?og`, `?cover`, `?icon`, `?sheet`). It is a tool, not part of the site. The contest cover ships as `assets/cover-3x2.png` and a smaller `assets/cover-3x2.jpg` for upload forms with size caps.
