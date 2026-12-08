@@ -1,10 +1,10 @@
 /*
-  2026, PRESSED.  Content file. Everything a visitor reads lives here.
+  MY 2026 ON VINYL.  Content file. Everything a visitor reads lives here.
 
   HOW TO EDIT WORDING
   - Change any string between quotes. Keep the quotes. Save, refresh, done.
   - `line` is the factual sentence. `why` is the pull quote in your own voice.
-  - `numbers` are the big figures in the liner notes. Each one is { value, label }.
+  - `numbers` are the big figures in each record's notes. Each one is { value, label }.
     Only put real numbers here.
   - Avoid em dashes and emoji, they break the house style.
   - The <noscript> block at the bottom of index.html repeats these seven moments as
@@ -14,11 +14,11 @@
   1. Put a square-ish JPG in assets/, for example assets/boulder.jpg (keep it under 200KB, 1200px is plenty).
   2. Set that record's photo field:   photo: 'assets/boulder.jpg',
      (relative path, no leading slash, so it works on GitHub Pages).
-  3. The sleeve prints the photo as a duotone in the record's color under the type,
-     and the record takeover shows it as a print beside the liner notes.
-  Leave photo: '' to keep the pure typographic sleeve.
+  3. The cover prints the photo as a duotone in the record's color under the type,
+     and the record takeover shows it as a print beside the notes.
+  Leave photo: '' to keep the pure typographic cover.
 
-  MARKS (the small "Featuring" logos under the numbers, and in the tracklist rows)
+  MARKS (the small "Featuring" logos under the numbers, and in the "Seven moments" rows)
   - Each record has marks: [{ name, src, href, ratio, thirdParty, tag }]. Only name is required.
       name        what a screen reader says, and the typeset fallback text
       src         a single-color SVG or PNG in assets/logos/ (only its shape is used; the site
@@ -30,7 +30,7 @@
       tag         optional small typeset suffix, like '70.3' next to the IRONMAN mark
       size        optional nudge for a logo that reads small (1 is normal, 1.12 is a bit larger)
   - Leave src: '' (or delete the file) and the name is set in type instead of a logo.
-  - Nothing here ever goes on a sleeve. Sleeves stay typographic.
+  - Nothing here ever goes on a cover. Covers stay typographic.
 
   NARRATION (optional voice for each record)
   - script is what you say. It is always shown as the "Read along" transcript.
@@ -42,7 +42,7 @@
 
   THEMES
   - Each record points at one of the seven theme keys below. Colors come from the
-    acquired.fm theme ramps: light (100), dark (1000), accent 400/500/600, and the sleeve cover color.
+    acquired.fm theme ramps: light (100), dark (1000), accent 400/500/600, and the cover color.
 */
 
 /* Set to false to show EY, IRONMAN and NCAA as plain typeset names instead of their logos. */
@@ -63,12 +63,12 @@ export const SITE = {
   year: 2026,
   portfolio: 'https://nate-hansen-portfolio.vercel.app/',
   story: {
-    eyebrow: 'Liner notes',
+    eyebrow: 'About this year',
     headline: 'Every year has a story.',
     body: [
       "I'm Nate Hansen, a Master of Accountancy student at BYU graduating in April 2027. Before that I played basketball at BYU in 2021 and 2022.",
       'This year my wife Lydia and I sold the business we started, I crossed a finish line in Boulder, spent a summer at EY, and put thirty projects on my portfolio.',
-      'So I pressed it: seven tracks, two sides, and one record still waiting at the plant.',
+      "So I turned it into a record collection: seven records, and one I'm still working on.",
     ],
   },
   intro: {
@@ -89,7 +89,7 @@ export const RECORDS = [
     script: "Back in March, my family did a March Madness draft pool, so I built us a live scoreboard to keep track of it. It was a pretty small project, honestly. But it was the first thing I built this year that my whole family actually used, and that felt really good.",
     audio: '',
     photo: '',
-    alt: "Sleeve for The Family Bracket, March 2026: a tournament bracket tree in fine lines, for the live scoreboard Nate built for his family's draft pool.",
+    alt: "Cover for The Family Bracket, March 2026: a tournament bracket tree in fine lines, for the live scoreboard Nate built for his family's draft pool.",
   },
   {
     id: 'sold', side: 'A', track: 2, cat: 'NH-2026-02', theme: 'coral',
@@ -102,7 +102,7 @@ export const RECORDS = [
     script: "In May, my wife Lydia and I sold Lyds Skin Bar. We started it in 2022, just two months after we got married, and we built it from nothing. By the time we sold it, it had a five star rating with 230 Google reviews. Selling it was exciting, but my favorite part was always seeing our work make other people's lives better.",
     audio: '',
     photo: '',
-    alt: 'Sleeve for Sold, May 2026: a cream rubber stamp reading SOLD and a small price tag noting 5.0 stars across 230 reviews, for Lyds Skin Bar.',
+    alt: 'Cover for Sold, May 2026: a cream rubber stamp reading SOLD and a small price tag noting 5.0 stars across 230 reviews, for Lyds Skin Bar.',
   },
   {
     id: 'boulder', side: 'A', track: 3, cat: 'NH-2026-03', theme: 'sage',
@@ -115,7 +115,7 @@ export const RECORDS = [
     script: "In June I finished the Ironman 70.3 in Boulder. That's a 1.2 mile swim, 56 miles on the bike, and a half marathon. Basketball was my creative outlet for most of my life, and when that ended I didn't really have anything like it. This was the first finish line I'd crossed since then, and it meant a lot.",
     audio: '',
     photo: '',
-    alt: 'Sleeve for 70.3, June 2026: three bars drawn to scale for a 1.2 mile swim, 56 mile bike and 13.1 mile run at Ironman 70.3 Boulder.',
+    alt: 'Cover for 70.3, June 2026: three bars drawn to scale for a 1.2 mile swim, 56 mile bike and 13.1 mile run at Ironman 70.3 Boulder.',
   },
   {
     id: 'ey', side: 'A', track: 4, cat: 'NH-2026-04', theme: 'gold',
@@ -128,7 +128,7 @@ export const RECORDS = [
     script: "This summer I was an assurance intern at EY in Salt Lake City. It turned into the job I'll have after graduation. I start full time with EY in Los Angeles once I finish my master's in April.",
     audio: '',
     photo: '',
-    alt: 'Sleeve for Summer at EY, June to August 2026: ledger paper with ruled lines and red audit tick marks beside June, July and August.',
+    alt: 'Cover for Summer at EY, June to August 2026: ledger paper with ruled lines and red audit tick marks beside June, July and August.',
   },
   {
     id: 'mayflower', side: 'B', track: 1, cat: 'NH-2026-05', theme: 'cobalt',
@@ -141,7 +141,7 @@ export const RECORDS = [
     script: "In August I started working with Mayflower Luxury Homes, a custom home builder, as their AI and operations consultant. I've built a tool that reads a set of house plans and turns them into a spec workbook for our estimators, and another one called Keystone that lets the team see what's going on across the company day to day. I love that I get to turn ideas into tools people use every day.",
     audio: '',
     photo: '',
-    alt: 'Sleeve for Mayflower, August 2026: a white blueprint floor plan on cobalt, with rooms labeled Takeoff and Keystone after the tools Nate built.',
+    alt: 'Cover for Mayflower, August 2026: a white blueprint floor plan on cobalt, with rooms labeled Takeoff and Keystone after the tools Nate built.',
   },
   {
     id: 'thirty', side: 'B', track: 2, cat: 'NH-2026-06', theme: 'teal',
@@ -158,7 +158,7 @@ export const RECORDS = [
     script: "I now have thirty projects on my portfolio. A few of my favorites: GolfLive, which keeps score for a round of golf in real time. Rullo, which gives you free indoor bike rides right in your browser. And Cougar Vault, which is BYU basketball from 1995 to 2026 on one page. AI has let me take ideas and turn them into things people can actually use.",
     audio: '',
     photo: '',
-    alt: 'Sleeve for Thirty Builds: a five by six grid of thirty small records on deep teal, one for each project on the portfolio.',
+    alt: 'Cover for Thirty Builds: a five by six grid of thirty small records on deep teal, one for each project on the portfolio.',
   },
   {
     id: 'montana', side: 'B', track: 3, cat: 'NH-2027-07', theme: 'brown',
@@ -173,16 +173,16 @@ export const RECORDS = [
     script: "This last one hasn't happened yet. I'm training for my first full Ironman, Ironman Montana, on August 15th, 2027. That's a 2.4 mile swim, 112 miles on the bike, and a full marathon. Check back next year and I'll tell you how it went.",
     audio: '',
     photo: '',
-    alt: 'Unpressed sleeve for Montana 140.6, race day August 15, 2027: plain kraft paper with a single mountain contour line and a pre-order sticker.',
+    alt: 'Unfinished cover for Montana 140.6, race day August 15, 2027: plain kraft paper with a single mountain contour line and a coming-soon sticker.',
   },
 ];
 
 export const NUMBERS = [
-  { value: 30, decimals: 0, label: 'Builds', note: 'Projects on the portfolio', ref: 'B2' },
-  { value: 70.3, decimals: 1, label: 'Miles raced', note: 'Ironman 70.3 Boulder', ref: 'A3' },
-  { value: 230, decimals: 0, label: 'Reviews at 5.0', note: 'Lyds Skin Bar on Google', ref: 'A2' },
-  { value: 1, decimals: 0, label: 'Business sold', note: 'May 2026', ref: 'A2' },
-  { value: 140.6, decimals: 1, label: 'Miles to go', note: 'Ironman Montana, 2027', ref: 'B3' },
+  { value: 30, decimals: 0, label: 'Builds', note: 'Projects on the portfolio', ref: 6 },
+  { value: 70.3, decimals: 1, label: 'Miles raced', note: 'Ironman 70.3 Boulder', ref: 3 },
+  { value: 230, decimals: 0, label: 'Reviews at 5.0', note: 'Lyds Skin Bar on Google', ref: 2 },
+  { value: 1, decimals: 0, label: 'Business sold', note: 'May 2026', ref: 2 },
+  { value: 140.6, decimals: 1, label: 'Miles to go', note: 'Ironman Montana, 2027', ref: 7 },
 ];
 
 export const COMING = [
