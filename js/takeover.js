@@ -163,7 +163,7 @@ function fill(rec) {
     const d = daysUntil(rec.countdown);
     if (d > 0) els.nums.append(h('div', {}, h('dt', { text: d === 1 ? 'day to race day' : 'days to race day' }), h('dd', { text: fmt(d) })));
   }
-  els.marks.replaceChildren(...markEls(rec));
+  els.marks.replaceChildren(...markEls(rec, { scale: 1.6 }));
   els.feat.hidden = !els.marks.childElementCount;
   els.script.querySelector('p').textContent = rec.script || '';
   els.read.hidden = !rec.script;

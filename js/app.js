@@ -240,7 +240,7 @@ function buildTracklist() {
         h('h4', { class: 'd-title serif' }, open),
         h('p', { class: 'd-line', text: rec.line }),
         h('p', { class: 'd-why', text: '\u201c' + rec.why + '\u201d' }),
-        rec.marks && rec.marks.length ? h('div', { class: 'd-marks' }, h('span', { class: 'sr-only', text: 'Featuring ' }), markEls(rec, { scale: 0.62, links: false })) : null,
+        rec.marks && rec.marks.length ? h('div', { class: 'd-marks' }, h('span', { class: 'sr-only', text: 'Featuring ' }), markEls(rec, { scale: 0.85, links: false })) : null,
         h('div', { class: 'd-acts' }, pill, h('span', { class: 'you', 'data-you': '' })));
       list.append(card);
     });
