@@ -207,7 +207,7 @@ html.tk-open .hero-foot { opacity: 0; transition: opacity var(--dur-base) var(--
 }
 @media (orientation: landscape) and (max-height: 540px) {
   .hero-section { --cols: 6; --rows: 2; --vis-cols: 6; --foot: 84px; --gap: 10px; --peep: 0%; --cover-shift: 0%; }
-  .hero-foot { flex-direction: row; gap: 16px; padding-bottom: max(env(safe-area-inset-bottom), 14px); }
+  .hero-foot { flex-direction: row; justify-content: center; align-items: flex-end; gap: 16px; padding-bottom: max(env(safe-area-inset-bottom), 14px); }
   .hero-hint { display: none; }
 }
 
@@ -654,10 +654,89 @@ html.js-failed .footer { margin-top: 0; }
 .fb h3 { font: 400 28px/1.1 var(--font-serif); text-transform: uppercase; margin: 28px 0 6px; }
 .fb h3 small { font: 500 14px var(--font-display); letter-spacing: .08em; margin-left: 8px; color: rgba(27,25,21,.6); }
 .fb blockquote { font-style: italic; color: rgba(27,25,21,.7); margin: 8px 0 0; padding-left: 16px; border-left: 1px solid rgba(27,25,21,.2); }
+.fb > p:last-child { margin-top: 32px; }
 .fb-eyebrow { font: 500 15px var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
 html.no-js .hero-section, html.no-js main, html.no-js .nav-actions { display: none; }
 html.no-js .footer { margin-top: 0; }
 
+/* ---------------- round 2 ---------------- */
+/* phone hero: wall tucks under the nav, the hint and pills get the floor */
+@media (max-width: 767px) and (orientation: portrait) {
+  .hero-section { --wall-top: calc(var(--h-nav) + env(safe-area-inset-top) + 4px); --wall-h: calc(var(--rows) * var(--card) + (var(--rows) - 1) * var(--gap)); }
+  .wall { inset: var(--wall-top) 0 auto 0; height: var(--wall-h); align-items: flex-start; }
+  .hero-foot { top: calc(var(--wall-top) + var(--wall-h)); height: auto; min-height: 112px; justify-content: center; padding-top: 12px; gap: 14px; }
+  .hero-ctas .btn { height: 52px; }
+}
+@media (max-width: 767px) and (orientation: portrait) and (max-height: 600px) {
+  .hero-foot { gap: 10px; padding-bottom: max(env(safe-area-inset-bottom), 12px); }
+  .hero-ctas .btn { height: 48px; }
+}
+@container (max-width: 104px) { .ta-title .t-meta span:last-child { display: none; } }
+/* landscape phones: the side list fits its tile */
+@media (orientation: landscape) and (max-height: 540px) {
+  .ta-sides { padding: 7%; gap: 1.5%; }
+  .ta-sides ol { font-size: max(6.5px, 7.2cqi); line-height: 1.18; }
+  .ta-sides ol li b { display: none; }
+  .ta-sides .side-h { font-size: max(6.5px, 6cqi); margin-top: 1%; }
+}
+/* nav pills over dark bands: no blurred paper bleeding through */
+.nav.on-dark .btn-outline { background: var(--accent-1000); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: rgba(255, 252, 245, .24); }
+
+/* pressing success */
+.press-status.is-ok { gap: 12px; padding: 24px; }
+.press-status .ps-eyebrow { font: 500 13px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-60); }
+.press-status.is-ok h3 { font-size: clamp(30px, 3.4vw, 40px); line-height: 1; overflow-wrap: anywhere; text-wrap: balance; }
+.press-status .acts { margin-top: 6px; }
+.ps-again { border-top: 1px solid var(--fg-10); padding-top: 4px; margin-top: 4px; }
+.btn-text { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; font: 500 15px/1 var(--font-display); letter-spacing: .07em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--fg-20); font-variant-numeric: tabular-nums; }
+.btn-text:hover { text-decoration-color: currentColor; }
+.btn-text:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+.btn-text[disabled] { cursor: default; color: var(--fg-60); text-decoration: none; }
+
+/* crate: a shelf. the newest record leans forward, open die-cut slots wait for the next pressing */
+.crate-grid { gap: 30px 18px; }
+@media (max-width: 560px) { .crate-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 10px; } .cr-title { font-size: 15px; } .cr-meta { font-size: 11.5px; flex-wrap: wrap; } .cr-item .badge { top: 5px; left: 5px; font-size: 10.5px; padding: 4px 6px 3px; } }
+.cr-item:not(.cr-slot):not(.cr-skel)::before { content: ''; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1; pointer-events: none; z-index: -1;
+  background: radial-gradient(48% 6% at 50% 100%, rgba(var(--shadow-deep), .2), rgba(var(--shadow-deep), 0) 100%); transform: translateY(4%); }
+.cr-item { isolation: isolate; }
+.cr-item.is-front canvas { transform: perspective(700px) rotateX(5deg) rotate(-1.2deg) translateY(-3px); transform-origin: 50% 100%; }
+@media (hover: hover) { .cr-item.is-front:hover canvas { transform: perspective(700px) rotateX(2deg) rotate(-.6deg) translateY(-6px); } }
+.cr-slot .slot-card { position: relative; display: block; aspect-ratio: 1; border-radius: var(--r-2xs); text-decoration: none; color: var(--fg-60); overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 3.5%, transparent), color-mix(in srgb, var(--ink) 1.5%, transparent));
+  box-shadow: inset 0 0 0 1px var(--fg-10); }
+.cr-slot .slot-cut { position: absolute; left: 50%; top: 46%; width: 46%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, var(--paper) 0 9%, transparent 9.5%), radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--ink) 4%, var(--paper)), color-mix(in srgb, var(--ink) 9%, var(--paper)));
+  box-shadow: inset 0 1px 2px rgba(var(--shadow-deep), .12), 0 0 0 1px var(--fg-5); }
+.cr-slot .slot-no { position: absolute; left: 8%; bottom: 7%; font: 500 12px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.cr-slot .slot-cta { position: absolute; right: 8%; bottom: 7%; font: 500 12px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+.cr-slot:not(.is-next) .slot-card { opacity: .62; }
+.cr-slot.is-next .slot-card { box-shadow: inset 0 0 0 1px var(--fg-20); color: var(--ink); }
+.cr-slot.is-next .slot-cta { opacity: 1; }
+.cr-slot.is-next .slot-card:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.cr-slot.is-next .slot-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+@media (max-width: 560px) { .cr-slot .slot-no, .cr-slot .slot-cta { font-size: 10px; letter-spacing: .07em; } .cr-slot:not(.is-next) .slot-cta { display: none; } }
+
+/* tracklist shares the page's left edge; the play pill always says what it does */
+.tracklist { max-width: 1280px; }
+#tracks { max-width: 928px; margin-left: calc(var(--s-sm) * -1); }
+@media (max-width: 640px) { #tracks { margin-left: -14px; margin-right: -14px; } }
+.d-acts .pill { gap: 8px; padding-right: 18px; }
+.d-acts .pill .pill-x { grid-template-columns: 1fr; }
+.d-acts .pill .pill-x > span { opacity: 1; }
+.d-card .you { font-variant-numeric: tabular-nums; }
+/* 2027 stickers sit top right, clear of each sleeve's type */
+.cm-sticker { top: 5%; right: 5%; bottom: auto; }
+.cm-item[data-id="grad27"] .cm-sticker { top: 37%; }
+.section, .crate-notice, .cr-item, #pTitle { scroll-margin-top: calc(var(--h-nav) + env(safe-area-inset-top) + 16px); }
+.tk-title:focus, .tk-end .serif:focus, .press-status h3:focus, .crate:focus, section[tabindex="-1"]:focus { outline: none; }
+/* footer: how this was made */
+.how { margin-top: 18px; max-width: 380px; }
+.how summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 500 14px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 252, 245, .82); }
+.how summary::-webkit-details-marker { display: none; }
+.how summary::before { content: ''; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform var(--dur-base) var(--ease-open); }
+.how[open] summary::before { transform: rotate(45deg) translate(-2px, -2px); }
+.how summary:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.how p { margin-top: 8px !important; font-size: 16px; color: rgba(255, 252, 245, .74) !important; text-wrap: pretty; }
 /* ---------------- reduced motion: every animation lands instantly ---------------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: .01ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
