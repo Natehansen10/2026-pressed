@@ -1,0 +1,15 @@
+{
+  "name": "2026, Pressed. Nate Hansen",
+  "short_name": "2026 Pressed",
+  "description": "Nate Hansen's 2026 as a record collection.",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#fffcf5",
+  "theme_color": "#fffcf5",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
