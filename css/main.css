@@ -705,7 +705,7 @@ html.no-js .footer { margin-top: 0; }
   .hero-foot { gap: 10px; padding-bottom: max(env(safe-area-inset-bottom), 12px); }
   .hero-ctas .btn { height: 48px; }
 }
-@container (max-width: 104px) { .ta-title .t-meta span:last-child { display: none; } }
+@container (max-width: 104px) { .ta-title .t-meta span:nth-child(2) { display: none; } }
 /* landscape phones: the side list fits its tile */
 @media (orientation: landscape) and (max-height: 540px) {
   .ta-sides { padding: 7%; gap: 1.5%; }
@@ -853,3 +853,19 @@ html.rm-force *, html.rm-force *::before, html.rm-force *::after { transition-du
 .tk-marks:hover .mark:not(:hover) { opacity: .6; }
 .d-marks .mark { opacity: .8; }
 .d-card:hover .d-marks .mark { opacity: 1; }
+
+/* plain-language copy (round 4): no lonely last words in the longer lines */
+.sec-lede, .footer-lede, .tk-end-inner > p, .crate-empty p, .chart-empty p { text-wrap: pretty; }
+
+/* the seven records tile is one numbered list now, so the numbers fit on phones too */
+@media (max-width: 767px) and (orientation: portrait) {
+  .ta-sides ol li { gap: 4%; }
+  .ta-sides ol li b { display: block; min-width: 7%; font-size: .92em; line-height: inherit; }
+}
+.ta-sides .side-h { font: 500 max(8px, 6cqi)/1.1 var(--font-display); font-stretch: normal; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; margin-top: 0; }
+@media (orientation: landscape) and (max-height: 540px) { .ta-sides .side-h { font-size: max(6.5px, 6cqi); } }
+
+/* closing card: the longer button labels still sit inside a 320px screen */
+@media (max-width: 359px) { .tk-end .acts { max-width: 100%; } .tk-end .acts .btn { padding-left: 16px; padding-right: 16px; } }
+/* open spots on phones: the number moves to the top so "Make yours" has the whole foot */
+@media (max-width: 560px) { .cr-slot.is-next .slot-no { bottom: auto; top: 8%; } }
