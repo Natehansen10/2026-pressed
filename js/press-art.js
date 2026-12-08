@@ -23,12 +23,11 @@ const F = {
 let fontsP = null;
 export function fontsReady() {
   if (!fontsP) {
-    fontsP = Promise.all([
-      document.fonts?.load('400 40px "Instrument Serif"'),
-      document.fonts?.load('500 20px "Barlow Condensed"'),
-      document.fonts?.load('600 20px "Barlow Condensed"'),
-      document.fonts?.load('800 40px Archivo'),
-    ]).catch(() => {});
+    // wait for the Google Fonts stylesheet to register its faces, then load the exact faces the canvas uses
+    const f = document.fonts;
+    fontsP = !f ? Promise.resolve() : f.ready.then(() => Promise.all([
+      f.load('400 40px "Instrument Serif"'), f.load('500 20px "Barlow Condensed"'), f.load('600 20px "Barlow Condensed"'), f.load('800 40px Archivo'),
+    ])).then(() => { if (!f.check('400 40px "Instrument Serif"')) fontsP = null; }, () => { fontsP = null; });
   }
   return fontsP;
 }
@@ -63,6 +62,15 @@ function wrap(ctx, text, maxW) {
 }
 
 function fit(ctx, text, { font, maxW, maxH, max, min, lh }) {
+  // first choice: the largest size where no word has to be split
+  const words = text.split(/\s+/).filter(Boolean);
+  for (let s = max; s >= min; s -= 2) {
+    ctx.font = font(s);
+    if (words.some(w => ctx.measureText(w).width > maxW)) continue;
+    const lines = wrap(ctx, text, maxW);
+    if (lines.length * s * lh <= maxH) return { size: s, lines };
+  }
+  // a single very long word: split it with hyphens at the largest size that fits
   for (let s = max; s >= min; s -= 2) {
     ctx.font = font(s);
     const lines = wrap(ctx, text, maxW);
@@ -155,7 +163,7 @@ export function drawPressing(canvas, p, { host = '' } = {}) {
     ctx.save(); ctx.font = F.wide(22); ctx.fillStyle = t.dark; ctx.textAlign = 'center'; ctx.fillText(two(p.month || 1), 258, 158); ctx.restore();
     textBlock(ctx, up, { x: 24, y: 288, w: 352, h: 70 }, { font: F.serif, max: 64, min: 16, lh: 0.95, anchor: 'bottom' }, fg, rtl);
     ctx.fillStyle = fg; ctx.globalAlpha = .25; ctx.fillRect(24, 362, 352, 0.8); ctx.globalAlpha = 1;
-    markAt(ctx, 31, 377, fg, bg); label(ctx, cat, 44, 381, fg, { size: 11 }); label(ctx, hostLine || 'SIDE A \u00b7 TRACK 1', 376, 381, fg, { size: 9.5, align: 'right', alpha: .75, spacing: 1.2, maxW: 230 });
+    markAt(ctx, 31, 377, fg, bg); label(ctx, cat, 44, 381, fg, { size: 11 }); label(ctx, hostLine || 'SIDE A \u00b7 TRACK 1', 376, 381, fg, { size: 9, align: 'right', alpha: .75, spacing: .7, maxW: 264 });
   } else if (p.sleeve === 'grid') {
     dark = true;
     const bg = t.a600, fg = '#fffcf5';
@@ -167,7 +175,7 @@ export function drawPressing(canvas, p, { host = '' } = {}) {
     label(ctx, mon, 24, 44, fg, {}); label(ctx, '2026', 24, 60, fg, { alpha: .7 });
     label(ctx, 'BEST TRACK', 120, 132, fg, { alpha: .7 });
     textBlock(ctx, up, { x: 24, y: 212, w: 352, h: 136 }, { font: F.wide, max: 52, min: 14, lh: 1.02 }, fg, rtl);
-    markAt(ctx, 31, 377, fg, bg); label(ctx, cat, 44, 381, fg, { size: 11 }); label(ctx, hostLine || 'SIDE A \u00b7 TRACK 1', 376, 381, fg, { size: 9.5, align: 'right', alpha: .8, spacing: 1.2, maxW: 230 });
+    markAt(ctx, 31, 377, fg, bg); label(ctx, cat, 44, 381, fg, { size: 11 }); label(ctx, hostLine || 'SIDE A \u00b7 TRACK 1', 376, 381, fg, { size: 9, align: 'right', alpha: .8, spacing: .7, maxW: 264 });
   } else if (p.sleeve === 'stripe') {
     const bg = t.light, ink = '#1b1915';
     ctx.fillStyle = bg; ctx.fillRect(0, 0, 400, 400);
@@ -176,7 +184,7 @@ export function drawPressing(canvas, p, { host = '' } = {}) {
     label(ctx, mon + ' \u00b7 2026', 24, 28, ink, { alpha: .8 });
     textBlock(ctx, up, { x: 24, y: 176, w: 352, h: 156 }, { font: s2 => F.cond(s2, 600), max: 88, min: 16, lh: 0.94 }, ink, rtl);
     ctx.fillStyle = ink; ctx.globalAlpha = .2; ctx.fillRect(24, 362, 352, 0.8); ctx.globalAlpha = 1;
-    markAt(ctx, 31, 377, ink, bg); label(ctx, cat, 44, 381, ink, { size: 11 }); label(ctx, hostLine || 'SIDE A \u00b7 TRACK 1', 376, 381, ink, { size: 9.5, align: 'right', alpha: .7, spacing: 1.2, maxW: 230 });
+    markAt(ctx, 31, 377, ink, bg); label(ctx, cat, 44, 381, ink, { size: 11 }); label(ctx, hostLine || 'SIDE A \u00b7 TRACK 1', 376, 381, ink, { size: 9, align: 'right', alpha: .7, spacing: .7, maxW: 264 });
   } else {
     // bulletin
     const bg = t.light, ink = '#1b1915';
@@ -187,7 +195,7 @@ export function drawPressing(canvas, p, { host = '' } = {}) {
     ctx.fillStyle = ink; ctx.globalAlpha = .25; ctx.fillRect(24, 300, 352, 0.8); ctx.globalAlpha = 1;
     ctx.save(); ctx.font = F.wide(46); ctx.fillStyle = t.a600; ctx.fillText(two(p.month || 1), 20, 354); ctx.restore();
     label(ctx, 'BEST TRACK OF THE YEAR', 376, 326, ink, { align: 'right', alpha: .7 });
-    markAt(ctx, 31, 377, ink, bg); label(ctx, cat, 44, 381, ink, { size: 11 }); label(ctx, hostLine || 'SIDE A \u00b7 TRACK 1', 376, 381, ink, { size: 9.5, align: 'right', alpha: .7, spacing: 1.2, maxW: 230 });
+    markAt(ctx, 31, 377, ink, bg); label(ctx, cat, 44, 381, ink, { size: 11 }); label(ctx, hostLine || 'SIDE A \u00b7 TRACK 1', 376, 381, ink, { size: 9, align: 'right', alpha: .7, spacing: .7, maxW: 264 });
   }
   grain(ctx, dark);
   ctx.setTransform(1, 0, 0, 1, 0, 0);

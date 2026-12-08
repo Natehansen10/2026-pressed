@@ -12,7 +12,9 @@ const safe = (name, fn) => { try { return fn(); } catch (e) { console.error('[' 
 
 /* =============== state: spins =============== */
 let spins = null;
-const mine = new Set(getJSON('yir.mine', []));
+// what this visitor played; kept per backend so mock or local testing never blocks a real first spin
+const MINE_KEY = store.status.mode === 'remote' ? 'yir.mine' : 'yir.' + store.status.mode + '.mine';
+const mine = new Set(getJSON(MINE_KEY, []));
 const spinSubs = new Set();
 const emitSpins = () => spinSubs.forEach(fn => safe('spins', () => fn(spins)));
 const totalSpins = () => (spins ? Object.values(spins).reduce((a, b) => a + b, 0) : 0);
@@ -24,7 +26,7 @@ async function loadSpins() {
 }
 function onPlay(id) {
   if (mine.has(id)) return;
-  mine.add(id); setJSON('yir.mine', [...mine]);
+  mine.add(id); setJSON(MINE_KEY, [...mine]);
   if (spins) { spins[id] = (spins[id] || 0) + 1; emitSpins(); }
   store.addSpin(id).then(n => { if (n != null && spins) { spins[id] = Math.max(n, 1); emitSpins(); } });
 }
@@ -239,9 +241,8 @@ function buildTracklist() {
   spinSubs.add(s => {
     $$('.d-card', wrap).forEach(c => {
       const id = c.dataset.record, n = s ? s[id] || 0 : 0;
-      c.querySelector('[data-spins]').textContent = s ? `${fmt(n)} spin${n === 1 ? '' : 's'}` : 'Play';
       c.classList.toggle('is-mine', mine.has(id));
-      c.querySelector('[data-you]').textContent = mine.has(id) ? 'You played this' : '';
+      c.querySelector('[data-you]').textContent = s ? `${fmt(n)} spin${n === 1 ? '' : 's'}${mine.has(id) ? ' \u00b7 including yours' : ''}` : '';
     });
   });
 }
@@ -250,11 +251,15 @@ let autoplay = null;
 function buildNumbers() {
   const strip = $('#numStrip');
   NUMBERS.forEach(n => {
-    const dd = h('dd', { 'data-to': String(n.value), 'data-dec': String(n.decimals) }, n.value.toFixed(n.decimals));
+    // the real value is always in the DOM as text; the count-up is a visual layer on top
+    const final = n.value.toFixed(n.decimals);
+    const dd = h('dd', {}, h('span', { class: 'sr-only', text: final }), h('span', { class: 'n-vis', 'aria-hidden': 'true', 'data-to': String(n.value), 'data-dec': String(n.decimals), text: final }));
     strip.append(h('div', { class: 'num-cell' }, h('dt', { text: n.label }), dd, h('p', { class: 'note', text: n.note }), h('p', { class: 'ref', text: 'Track ' + n.ref })));
   });
-  if (reduced()) return;
-  const dds = $$('dd', strip);
+  if (reduced() || !('IntersectionObserver' in window)) return;
+  // only count up if the strip has not been seen yet
+  if (strip.getBoundingClientRect().top < innerHeight) return;
+  const dds = $$('.n-vis', strip);
   dds.forEach(d => { d.textContent = (0).toFixed(+d.dataset.dec); });
   const io = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return; io.disconnect();
@@ -330,7 +335,7 @@ function buildCharts() {
 
 function buildComing() {
   $('#comingRow').append(...COMING.map(c => {
-    const li = h('li', { class: 'cm-item' });
+    const li = h('li', { class: 'cm-item', 'data-id': c.id });
     const t = THEMES[c.theme];
     const sl = h('div', { class: 'cm-sleeve' });
     sl.innerHTML = `<div class="sleeve ${c.id === 'grad27' ? 'is-dark' : 'is-light'}" style="--cover:${t.cover}">${comingSVG(c)}</div>`;

@@ -172,29 +172,31 @@ function mayflower(rec, t) {
   const win = (x1, x2, y) => `M${x1} ${y - 3}H${x2}M${x1} ${y}H${x2}M${x1} ${y + 3}H${x2}`;
   return `<rect width="400" height="400" fill="${bg}"/>${photoLayer(rec, t)}
   <path d="${grid}" stroke="${w}" stroke-width=".5" opacity=".1"/>
+  <g class="tc" font-size="11.5" fill="${w}" letter-spacing="1.8"><text x="24" y="40">AI + OPERATIONS</text><text x="24" y="56" opacity=".62">CONSULTANT</text><text x="376" y="40" text-anchor="end">SHEET B1</text><text x="376" y="56" text-anchor="end" opacity=".62">AUG 2026</text></g>
+  <g transform="translate(24 80) scale(.86) translate(-48 -44)">
   <g stroke="${w}" fill="none" stroke-linecap="square">
     <path d="${walls}" stroke-width="5"/>
     <path d="${inner}" stroke-width="2.6"/>
     <path d="${win(84, 140, 70)}${win(212, 262, 70)}" stroke-width=".9"/>
     <path d="M196 286 A36 36 0 0 1 232 250 M232 286V250" stroke-width=".9" opacity=".85"/>
-    <path d="M176 150 A36 36 0 0 1 212 186 M176 186H212" stroke-width=".9" opacity=".85" transform="translate(0 0)"/>
+    <path d="M176 150 A36 36 0 0 1 212 186 M176 186H212" stroke-width=".9" opacity=".85"/>
     <path d="M260 128 A36 36 0 0 0 224 164" stroke-width=".9" opacity=".85"/>
     <path d="M300 214 A30 30 0 0 1 330 184 M330 214V184" stroke-width=".9" opacity=".85"/>
-    <path d="M48 50H352M48 44V56M176 44V56M260 44V56M352 44V56" stroke-width=".8" opacity=".75"/>
-    <path d="M364 70V286M358 70H370M358 214H370M358 286H370" stroke-width=".8" opacity=".75"/>
+    <path d="M48 50H352M48 44V56M176 44V56M260 44V56M352 44V56" stroke-width=".9" opacity=".75"/>
+    <path d="M370 70V286M364 70H376M364 214H376M364 286H376" stroke-width=".9" opacity=".75"/>
   </g>
   <g fill="${w}" opacity=".9"><path d="M48 50l6 -2.4v4.8zM352 50l-6 -2.4v4.8zM176 50l-6 -2.4v4.8zM176 50l6 -2.4v4.8zM260 50l-6 -2.4v4.8zM260 50l6 -2.4v4.8z"/></g>
-  <g class="tc" font-size="10.5" fill="${w}" letter-spacing="1.6" text-anchor="middle">
+  <g class="tc" font-size="12.5" fill="${w}" letter-spacing="1.8" text-anchor="middle">
     <text x="112" y="146">TAKEOFF</text><text x="218" y="118">KEYSTONE</text><text x="306" y="142">OPS</text><text x="112" y="254">STUDIO</text><text x="294" y="256">ENTRY</text>
   </g>
-  <g transform="translate(30 34)" stroke="${w}" fill="none"><circle r="9" stroke-width=".8"/><path d="M0 -7 L3.4 4 L0 1.6 L-3.4 4Z" fill="${w}" stroke="none"/></g>
-  <text class="tc" x="30" y="58" font-size="8" fill="${w}" text-anchor="middle" letter-spacing="1">N</text>
-  <g stroke="${w}" fill="none" stroke-width=".9"><rect x="24" y="304" width="352" height="64"/><path d="M228 304V368M228 326H376M228 347H376"/></g>
-  <text class="ts" x="34" y="350" font-size="40" fill="${w}">MAYFLOWER</text>
-  <g class="tc" font-size="10" fill="${w}" letter-spacing="1.4"><text x="236" y="319">AI + OPERATIONS CONSULTANT</text><text x="236" y="340">SHEET B1 \u00b7 AUG 2026</text>${mark(243, 358, w, bg)}<text x="256" y="362">${rec.cat}</text></g>
-  <text class="tc" x="376" y="390" font-size="9" fill="${w}" text-anchor="end" letter-spacing="1.4" opacity=".7">SIDE ${rec.side} \u00b7 TRACK ${rec.track}</text>`;
+  </g>
+  <g transform="translate(350 118)" stroke="${w}" fill="none"><circle r="12" stroke-width=".8" opacity=".8"/><path d="M0 -9.5 L4.4 5.4 L0 2.2 L-4.4 5.4Z" fill="${w}" stroke="none"/></g>
+  <text class="tc" x="350" y="148" font-size="9" fill="${w}" text-anchor="middle" letter-spacing="1.2" opacity=".8">N</text>
+  <path d="M24 298H376" stroke="${w}" stroke-width=".8" opacity=".35"/>
+  <text class="ts" x="21" y="347" font-size="56" fill="${w}" letter-spacing=".5">MAYFLOWER</text>
+  <path d="M24 358H376" stroke="${w}" stroke-width=".8" opacity=".3"/>
+  ${foot(rec, w, bg)}`;
 }
-
 /* ---------------- 06 THIRTY BUILDS: Swiss grid of thirty small records ---------------- */
 function thirty(rec, t) {
   const bg = t.cover, fg = t.light, acc = t.a400;

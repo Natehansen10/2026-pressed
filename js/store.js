@@ -2,7 +2,7 @@
   Data adapter. One async API, three backends:
   - remote: Supabase PostgREST over plain fetch (config.js)
   - mock:   ?mock=remote, a simulated remote with latency and occasional failure
-  - local:  localStorage (used when config is blank, or as the fallback when remote fails)
+  - local:  localStorage (used when config is blank or with ?mock=local, and as the fallback when remote fails)
 
   API: getSpins(), addSpin(id), listPressings({limit, before}), getPressing(id),
        addPressing({title, month, theme, sleeve}), flagPressing(id), retryPending(localId), pending()
@@ -15,7 +15,7 @@ const qs = new URLSearchParams(location.search);
 const mockParam = qs.get('mock');
 const failRate = qs.has('fail') ? Math.min(1, Math.max(0, parseFloat(qs.get('fail')) || 1)) : 0.18;
 
-const mode = mockParam === 'remote' ? 'mock' : (cfg.supabaseUrl && cfg.supabaseAnonKey ? 'remote' : 'local');
+const mode = mockParam === 'remote' ? 'mock' : mockParam === 'local' ? 'local' : (cfg.supabaseUrl && cfg.supabaseAnonKey ? 'remote' : 'local');
 
 const listeners = new Set();
 const status = { mode, shared: mode !== 'local', degraded: false, storage: storage.ok };

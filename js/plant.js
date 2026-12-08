@@ -5,13 +5,18 @@ import { store } from './store.js';
 import { sound } from './sound.js';
 import { drawPressing, fontsReady, SLEEVES, THEME_IDS, MONTHS, MONTHS_LONG, describePressing } from './press-art.js';
 
-const PAGE = 12;
+const PAGE = 24;
 const COOLDOWN = 60_000, MAX_PRESSES = 5;
-const K = { presses: 'yir.presses', reported: 'yir.reported', mine: 'yir.mypressings' };
+const MODE = store.status.mode;
+const K = { presses: 'yir.presses', reported: 'yir.reported', mine: MODE === 'remote' ? 'yir.mypressings' : 'yir.' + MODE + '.mypressings' };
 
 /* ---------------- validation (mirrors the server rules, friendlier words) ---------------- */
-// Server blocks these substrings too; ROT13 keeps the source readable.
-const BAD = 'shpx fuvg ovgpu phag avtt snt encr juber fyhg qvpx chffl nffubyr ergneq xvxr fcvp puvax'.split(' ').map(w => w.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 97 + 13) % 26 + 97)));
+// Mirrors the server: a few stems blocked anywhere, the rest only as whole words (so "Dickens" and "grapes" pass).
+// ROT13 keeps the source readable.
+const rot = s => s.split(' ').map(w => w.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 97 + 13) % 26 + 97)));
+const BAD_STEMS = rot('shpx fuvg ovgpu phag avtt nffubyr');
+const BAD_WORDS = new Set(rot('snt snttbg encr encrq encvfg juber fyhg qvpx chffl ergneq ergneqrq xvxr fcvp puvax'));
+const PHONE = /[0-9]{3}[ ().-]{0,2}[0-9]{3}[ .-]?[0-9]{4}/;
 const LEET = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '$': 's', '@': 'a', '!': 'i' };
 export const codepoints = s => [...s].length;
 export function validate(raw) {
@@ -23,9 +28,12 @@ export function validate(raw) {
   if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(t)) return 'No email addresses, please. The crate is public.';
   if (/(https?:|www\.|\.(com|net|org|io|co|app|dev|xyz|ly|me|gg|tv|us|info|biz)\b)/i.test(t)) return 'Links can\u2019t go on a record. Name the moment itself.';
   if (/@/.test(t)) return 'No @handles. Keep it anonymous.';
-  if (/[0-9][0-9 ().-]{6,}[0-9]/.test(t)) return 'That looks like a phone number. Leave contact info off the record.';
-  const flat = t.toLowerCase().replace(/[013457$@!]/g, c => LEET[c]).replace(/[^a-z]/g, '');
-  if (BAD.some(w => flat.includes(w))) return 'Let\u2019s keep the crate friendly. Try different wording.';
+  if (PHONE.test(t)) return 'That looks like a phone number. Leave contact info off the record.';
+  const low = t.toLowerCase().replace(/[013457$@!]/g, c => LEET[c]);
+  const flat = low.replace(/[^a-z]/g, '');
+  const words = low.split(/[^a-z]+/).filter(Boolean);
+  if (BAD_STEMS.some(w => flat.includes(w)) || words.some(w => BAD_WORDS.has(w) || (w.endsWith('s') && BAD_WORDS.has(w.slice(0, -1)))))
+    return 'Let\u2019s keep the crate friendly. Try different wording.';
   return '';
 }
 const SERVER_MSG = {
@@ -49,7 +57,12 @@ function siteHost() {
 /* ---------------- plant ---------------- */
 let form, input, count, err, btn, meta, statusEl, canvas, stageEl;
 let sel = { month: new Date().getMonth() + 1, theme: 'coral', sleeve: 'bulletin' };
-let busy = false, lastPressed = null, drawQueued = false;
+let busy = false, lastPressed = null, drawQueued = false, againBtn = null;
+function pressAnother() {
+  statusEl.className = 'press-status'; statusEl.replaceChildren(); againBtn = null;
+  input.focus({ preventScroll: true });
+  input.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
+}
 
 export async function initPlant() {
   form = $('#plantForm'); input = $('#pTitle'); count = $('#pCount'); err = $('#pErr'); btn = $('#pressBtn');
@@ -70,7 +83,9 @@ export async function initPlant() {
   form.addEventListener('change', e => {
     const t = e.target; if (t.name in sel) { sel[t.name] = t.name === 'month' ? +t.value : t.value; redraw(); }
   });
-  input.addEventListener('input', () => { updateCount(); if (input.getAttribute('aria-invalid') === 'true') showErr(validate(input.value)); redraw(); });
+  input.addEventListener('input', e => { if (!e.isComposing) clampInput();
+    updateCount(); if (input.getAttribute('aria-invalid') === 'true') showErr(validate(input.value)); redraw(); });
+  input.addEventListener('compositionend', () => { clampInput(); updateCount(); });
   input.addEventListener('blur', () => { if (input.value.trim()) showErr(validate(input.value)); });
   form.addEventListener('submit', e => { e.preventDefault(); press(); });
 
@@ -89,6 +104,16 @@ function drawPreview() {
   drawPressing(canvas, current(), { host: siteHost() });
   canvas.setAttribute('aria-label', 'Live preview: ' + describePressing({ ...current(), title: input.value.trim() || 'Your best track' }));
 }
+// hard cap at 48 characters (code points, so an emoji counts once); typing stops, pastes are trimmed with a note
+function clampInput() {
+  const chars = [...input.value];
+  if (chars.length <= 48) return;
+  const pos = input.selectionStart;
+  input.value = chars.slice(0, 48).join('');
+  try { input.setSelectionRange(Math.min(pos, input.value.length), Math.min(pos, input.value.length)); } catch {}
+  err.textContent = 'Trimmed to 48 characters, the most a label can hold.';
+  clearTimeout(clampInput.t); clampInput.t = setTimeout(() => { if (err.textContent.startsWith('Trimmed')) err.textContent = ''; }, 4000);
+}
 function updateCount() {
   const n = codepoints(input.value.trim());
   count.textContent = `${n} / 48`;
@@ -101,6 +126,10 @@ function showErr(msg) {
 function updateLimits() {
   if (busy) return;
   const l = limitState();
+  if (againBtn && againBtn.isConnected) {
+    againBtn.disabled = !!(l.max || l.wait);
+    againBtn.firstChild.textContent = l.max ? 'Five pressings is the limit on one device' : l.wait ? `Press another in ${l.wait}s` : 'Press another';
+  }
   if (l.max) { btn.disabled = true; meta.textContent = 'Five pressings from this device. That is the limit, thank you.'; return; }
   if (l.wait) { btn.disabled = true; meta.textContent = `The press is cooling down: ${l.wait}s`; return; }
   btn.disabled = false;
@@ -164,7 +193,7 @@ async function downloadPng(row) {
   await fontsReady();
   const blob = await pngFor(row);
   if (!blob) { toast('Could not render the image'); return; }
-  const name = 'my-2026-pressed-' + (row.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'record') + '.png';
+  const name = 'my-2026-pressed-' + (row.title.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 32) || 'record') + '.png';
   const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
   const url = URL.createObjectURL(blob);
   const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
@@ -178,15 +207,18 @@ function renderStatusOk(row) {
   applyTheme(statusEl, THEMES[row.theme] || THEMES.coral);
   const shared = store.status.mode !== 'local';
   statusEl.replaceChildren(
-    h('h3', { text: 'Pressed.' }),
-    h('p', { text: shared ? `"${row.title}" is in the crate for everyone who comes after you.` : `"${row.title}" is in the crate. This site is in local mode right now, so it is saved on this device only.` }),
+    h('p', { class: 'ps-eyebrow', text: shared ? 'Pressed and shelved' : 'Pressed, saved on this device' }),
+    h('h3', { dir: 'auto', text: row.title }),
+    h('p', { text: shared ? 'It is in the crate now, for everyone who comes after you. Take a copy with you, or send someone the link.' : 'This site is in local mode right now, so the record is saved on this device only.' }),
     h('div', { class: 'acts' },
-      h('button', { class: 'btn', type: 'button', onclick: () => downloadPng(row) }, h('span', { text: 'Download PNG' })),
-      h('button', { class: 'btn btn-outline', type: 'button', onclick: async () => toast((await copyText(shareUrl(row.id))) ? 'Link copied' : 'Copy failed. Long-press the address bar instead.') }, h('span', { text: 'Copy share link' })),
-      h('button', { class: 'btn btn-outline', type: 'button', onclick: () => { scrollToId('crate'); crate.highlight(row.id, { scroll: false }); } }, h('span', { text: 'See it in the crate' })),
+      h('button', { class: 'btn', type: 'button', onclick: () => downloadPng(row) }, h('span', { text: 'Download sleeve' })),
+      shared ? h('button', { class: 'btn btn-outline', type: 'button', onclick: async () => toast((await copyText(shareUrl(row.id))) ? 'Link copied. It opens straight to your record.' : 'Copy failed. Long-press the address bar instead.') }, h('span', { text: 'Copy link' })) : null,
+      h('button', { class: 'btn btn-outline', type: 'button', onclick: () => crate.highlight(row.id) }, h('span', { text: 'See it in the crate' })),
     ),
+    h('div', { class: 'ps-again' }, againBtn = h('button', { class: 'btn-text', type: 'button', onclick: pressAnother }, h('span', { text: 'Press another' }))),
   );
-  input.value = ''; updateCount(); drawPreview();
+  updateLimits();
+  input.value = ''; input.dispatchEvent(new Event('input'));
   statusEl.querySelector('h3').setAttribute('tabindex', '-1'); statusEl.querySelector('h3').focus({ preventScroll: true });
 }
 
@@ -209,31 +241,53 @@ function renderStatusPending(saved) {
   statusEl.replaceChildren(
     h('h3', { text: 'Pressed, not shared yet' }),
     h('p', { text: 'We couldn\u2019t reach the crate, so your record is kept on this device for now. Retry when you are back online and it will join everyone else\u2019s.' }),
-    h('div', { class: 'acts' }, retry, h('button', { class: 'btn btn-outline', type: 'button', onclick: () => downloadPng(saved) }, h('span', { text: 'Download PNG' }))),
+    h('div', { class: 'acts' }, retry, h('button', { class: 'btn btn-outline', type: 'button', onclick: () => downloadPng(saved) }, h('span', { text: 'Download sleeve' }))),
   );
-  input.value = ''; updateCount(); drawPreview();
+  input.value = ''; input.dispatchEvent(new Event('input'));
 }
 
 /* ---------------- crate ---------------- */
 const crate = (() => {
   let grid, empty, errorEl, more, noteEl, notice;
-  let rows = [], cursor = null, loading = false, done = false, highlightId = null;
+  let rows = [], cursor = null, loading = false, done = false, highlightId = null, wantScroll = false;
   const reported = () => new Set(getJSON(K.reported, []));
 
   function item(row, { pending = false, isNew = false } = {}) {
     const c = h('canvas', { width: 360, height: 360, role: 'img', 'aria-label': describePressing(row) });
     const li = h('li', { class: 'cr-item' + (pending ? ' is-pending' : '') + (isNew ? ' is-new' : ''), 'data-id': row.id }, c);
+    const own = !pending && getJSON(K.mine, []).includes(row.id);
     if (pending) li.append(h('span', { class: 'badge', text: 'On this device' }));
-    else if (getJSON(K.mine, []).includes(row.id)) li.append(h('span', { class: 'badge', text: 'Yours' }));
+    else if (own) li.append(h('span', { class: 'badge', text: 'Yours' }));
     li.append(h('p', { class: 'cr-title', dir: 'auto', text: row.title }));
     const m = h('div', { class: 'cr-meta' }, h('span', { text: `${MONTHS[(row.month || 1) - 1]} \u00b7 ${pending ? 'not shared yet' : timeAgo(row.created_at)}` }));
-    if (!pending) m.append(reportBtn(row, li));
+    if (pending) m.append(shareBtn(row, li));
+    else if (!own && !reported().has(row.id)) m.append(reportBtn(row, li));
     li.append(m);
     const draw = () => { const px = Math.min(720, Math.round((li.clientWidth || 180) * Math.min(2, devicePixelRatio || 1))); if (px > 40 && c.width !== px) c.width = c.height = px; drawPressing(c, row); };
     requestAnimationFrame(draw); fontsReady().then(draw);
     return li;
   }
 
+  // a record kept on this device can be shared from the crate itself, later or after a reload
+  function shareBtn(row, li) {
+    const b = h('button', { class: 'cr-report', type: 'button', 'data-retry': '', 'aria-label': `Share "${row.title}" to the crate now` }, 'Share now');
+    b.onclick = async () => {
+      if (b.disabled) return;
+      b.disabled = true; b.textContent = 'Sharing\u2026';
+      try {
+        const shared = await store.retryPending(row.id);
+        const mine = getJSON(K.mine, []); mine.push(shared.id); setJSON(K.mine, mine);
+        rows = rows.filter(x => x.id !== row.id); rows.unshift(shared);
+        li.replaceWith(item(shared, { isNew: !reduced() })); syncEmpty();
+        toast('Shared. It is in the crate for everyone now.');
+      } catch (e) {
+        if (e.server) { store.dropPending(row.id); li.remove(); syncEmpty(); toast(e.message); return; }
+        b.disabled = false; b.textContent = 'Share now';
+        toast('Still offline. Your record is kept on this device.');
+      }
+    };
+    return b;
+  }
   function reportBtn(row, li) {
     const b = h('button', { class: 'cr-report', type: 'button', 'aria-label': `Report "${row.title}"` }, 'Report');
     b.onclick = () => {
@@ -244,7 +298,12 @@ const crate = (() => {
       yes.onclick = async () => {
         const r = reported(); r.add(row.id); setJSON(K.reported, [...r]);
         li.style.opacity = '0';
-        setTimeout(() => { li.remove(); rows = rows.filter(x => x.id !== row.id); syncEmpty(); }, reduced() ? 0 : 500);
+        const nextFocus = li.nextElementSibling?.querySelector('button, a') || li.previousElementSibling?.querySelector('button, a');
+        setTimeout(() => {
+          const had = li.contains(document.activeElement);
+          li.remove(); rows = rows.filter(x => x.id !== row.id); syncEmpty();
+          if (had || document.activeElement === document.body) (nextFocus && nextFocus.isConnected ? nextFocus : grid.closest('section')).focus?.({ preventScroll: true });
+        }, reduced() ? 0 : 500);
         toast('Reported. It is hidden for you, and three reports hide it for everyone.');
         try { await store.flagPressing(row.id); } catch {}
       };
@@ -252,9 +311,31 @@ const crate = (() => {
     return b;
   }
 
+  const records = () => grid.querySelectorAll('.cr-item:not(.cr-skel):not(.cr-slot)');
   function syncEmpty() {
-    const any = grid.children.length > 0;
+    const any = records().length > 0;
     empty.hidden = any || loading || !errorEl.hidden;
+    fillSlots();
+  }
+  // Empty die-cut slots finish the shelf so a sparse crate reads as "waiting", never as fake records.
+  function fillSlots() {
+    grid.querySelectorAll('.cr-slot').forEach(s => s.remove());
+    const list = [...records()];
+    list.forEach((li, i) => li.classList.toggle('is-front', i === 0));
+    if (loading || !errorEl.hidden) return;
+    const cols = Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length);
+    const n = list.length;
+    const min = cols * (cols <= 3 ? 2 : 1);
+    const want = n < min ? min - n : (cols - (n % cols)) % cols;
+    if (!want || (!done && n >= min)) return;
+    for (let i = 0; i < want; i++) {
+      const no = String(n + i + 1).padStart(3, '0');
+      const first = i === 0;
+      const inner = [h('span', { class: 'slot-cut', 'aria-hidden': 'true' }), h('span', { class: 'slot-no', 'aria-hidden': 'true', text: `No. ${no}` }), h('span', { class: 'slot-cta', text: first ? 'Press yours' : 'Open slot' })];
+      const li = h('li', { class: 'cr-item cr-slot' + (first ? ' is-next' : ''), 'aria-hidden': first ? null : 'true' },
+        first ? h('a', { class: 'slot-card', href: '#plant', 'data-scroll': 'plant', 'aria-label': `Open slot number ${n + 1}. Press your own record.` }, ...inner) : h('div', { class: 'slot-card' }, ...inner));
+      grid.append(li);
+    }
   }
 
   function skeleton(n = 6) {
@@ -265,6 +346,7 @@ const crate = (() => {
   async function load(first = false) {
     if (loading || (done && !first)) return;
     loading = true; errorEl.hidden = true; more.hidden = true;
+    grid.querySelectorAll('.cr-slot').forEach(s => s.remove());
     const sk = skeleton(first ? 6 : 3); grid.append(...sk);
     syncEmpty();
     try {
@@ -277,6 +359,7 @@ const crate = (() => {
       const hiddenSet = reported();
       const fresh = page.filter(r => !hiddenSet.has(r.id) && !rows.some(x => x.id === r.id));
       rows.push(...fresh);
+      grid.querySelectorAll('.cr-slot').forEach(s => s.remove());
       grid.append(...fresh.map(r => item(r)));
       if (page.length) cursor = page[page.length - 1].created_at;
       done = page.length < PAGE;
@@ -288,12 +371,17 @@ const crate = (() => {
     }
     loading = false; grid.setAttribute('aria-busy', 'false');
     syncEmpty();
-    if (highlightId) highlight(highlightId, { scroll: false });
+    if (highlightId) highlight(highlightId, { scroll: wantScroll });
   }
 
+  // scroll an element into view and correct once more after offscreen sections (content-visibility) settle
+  function reveal(el, block = 'center') {
+    const go = b => el.scrollIntoView({ behavior: b, block });
+    go(reduced() ? 'auto' : 'smooth');
+    setTimeout(() => { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) go('auto'); }, 900);
+  }
   async function highlight(id, { scroll = true } = {}) {
-    highlightId = id;
-    if (scroll) scrollToId('crate', false);
+    highlightId = id; wantScroll = false;
     let li = grid.querySelector(`[data-id="${CSS.escape(id)}"]`);
     if (!li && !loading) {
       notice.hidden = true;
@@ -305,6 +393,7 @@ const crate = (() => {
         notice.replaceChildren(h('p', { class: 'serif', style: 'font-size:28px', text: failed ? 'Couldn\u2019t look that record up.' : 'This pressing is no longer in the crate.' }),
           h('p', { text: failed ? 'The crate did not answer. Try the link again in a moment.' : 'It may have been removed after visitors reported it. Everything else is still here, newest first.' }));
         highlightId = null;
+        if (scroll) reveal(notice, 'start');
         return;
       }
     }
@@ -312,7 +401,7 @@ const crate = (() => {
     grid.querySelectorAll('.is-highlight').forEach(x => x.classList.remove('is-highlight'));
     li.classList.add('is-highlight');
     if (!li.querySelector('.badge')) li.append(h('span', { class: 'badge', text: 'Shared with you' }));
-    if (scroll) setTimeout(() => li.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }), 300);
+    if (scroll) setTimeout(() => reveal(li), 120);
     highlightId = null;
   }
 
@@ -320,6 +409,8 @@ const crate = (() => {
     init() {
       grid = $('#crateGrid'); empty = $('#crateEmpty'); errorEl = $('#crateError'); more = $('#crateMore'); noteEl = $('#crateNote'); notice = $('#crateNotice');
       more.onclick = () => load(false);
+      addEventListener('online', () => grid.querySelectorAll('.is-pending [data-retry]').forEach(b => b.click()));
+      let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fillSlots, 150); });
       $('#crateRetry').onclick = () => load(true);
       const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); load(true); } }, { rootMargin: '600px 0px' });
       io.observe($('#crate'));
@@ -330,7 +421,7 @@ const crate = (() => {
       };
       store.onStatus(setNote); setNote(store.status);
     },
-    highlight(id, o) { if (!grid) return; if (loading || !grid.children.length) { highlightId = id; if (o?.scroll !== false) scrollToId('crate', false); load(true); return; } highlight(id, o); },
+    highlight(id, o) { if (!grid) return; if (loading || !rows.length) { highlightId = id; wantScroll = o?.scroll !== false; if (!loading) load(true); return; } highlight(id, o); },
     addLocal(row, { pending = false, fly = false } = {}) {
       if (!grid) return;
       rows.unshift(row);

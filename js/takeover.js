@@ -96,6 +96,8 @@ export function initTakeover(opts) {
     if (e.target.closest('.tk-vinyl')) { togglePlay(); }
   });
   root.addEventListener('keydown', onKey);
+  // Esc and Tab still work while focus is outside the dialog (mid-animation, after a mouse click)
+  document.addEventListener('keydown', e => { if (state.open && !root.contains(e.target) && (e.key === 'Escape' || e.key === 'Tab')) onKey(e); });
   sound.onChange(on => { els.soundBtn.setAttribute('aria-pressed', String(on)); els.soundBtn.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'; });
 
   // swipe between records on touch
@@ -169,8 +171,10 @@ function show(id, { story = false, source = null } = {}) {
 
 function openShell(rec, { story, source }) {
   state.open = true; state.story = story; state.end = false; state.id = rec ? rec.id : null;
-  state.lastFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
-  userPaused = false; holdPaused = false; els.pauseBtn.setAttribute('aria-pressed', 'false'); els.pauseBtn.querySelector('span').textContent = 'Pause';
+  const ae = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  state.lastFocus = ae || (source && (source.closest?.('button') || source.closest?.('.d-card')?.querySelector('.d-title button') || source.closest?.('.ch-row')?.querySelector('button'))) || null;
+  // reduced motion: Play the year never advances on its own; the visitor taps Next or turns auto-advance on
+  userPaused = !!story && reduced(); holdPaused = false; els.pauseBtn.setAttribute('aria-pressed', String(userPaused)); els.pauseBtn.querySelector('span').textContent = userPaused ? 'Auto-advance' : 'Pause';
   const html = document.documentElement;
   html.classList.add('tk-open', 'is-locked');
   ['.hero-section', 'main', '#footer', '#nav'].forEach(s => { const n = $(s); if (n) n.inert = true; });
@@ -348,7 +352,8 @@ function onKey(e) {
     const f = $$('button:not([disabled]):not([tabindex="-1"]), a[href], [tabindex="0"]', root).filter(x => x.offsetParent !== null && !x.closest('[hidden]') && getComputedStyle(x).visibility !== 'hidden');
     if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    if (!root.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     return;
   }
