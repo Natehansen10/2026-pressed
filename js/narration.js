@@ -38,7 +38,7 @@ function session() {
   const ms = navigator.mediaSession;
   if (!ms || !meta) return;
   try {
-    ms.metadata = new MediaMetadata({ title: meta.title, artist: 'Nate Hansen', album: '2026, Pressed.', artwork: [{ src: abs('assets/og.png'), sizes: '1200x630', type: 'image/png' }] });
+    ms.metadata = new MediaMetadata({ title: meta.title, artist: 'Nate Hansen', album: 'My 2026 on Vinyl', artwork: [{ src: abs('assets/og.png'), sizes: '1200x630', type: 'image/png' }] });
   } catch {}
 }
 

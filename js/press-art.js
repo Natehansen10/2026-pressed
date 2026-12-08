@@ -2,7 +2,7 @@
   Visitor sleeves, drawn on canvas so the live preview, the crate and the 1080px PNG
   come from one renderer. Four layouts on the house grid (400 units, scaled).
 */
-import { THEMES } from '../data/moments.js';
+import { THEMES } from '../data/moments.js?v=5';
 
 export const SLEEVES = [
   { id: 'bulletin', name: 'Bulletin' },
@@ -133,18 +133,18 @@ const two = n => String(n).padStart(2, '0');
 
 /*
   p: { title, month (1-12), theme, sleeve, id? }
-  opts: { host } prints "pressed at <host>" along the foot
+  opts: { host } prints "made at <host>" along the foot
 */
 export function drawPressing(canvas, p, { host = '' } = {}) {
   const ctx = canvas.getContext('2d');
   const s = canvas.width / 400;
   const t = THEMES[p.theme] || THEMES.coral;
-  const title = (p.title || '').trim() || 'Your best track';
+  const title = (p.title || '').trim() || 'Your best moment';
   const rtl = isRTL(title);
   const up = title.toLocaleUpperCase();
   const mon = MONTHS[(p.month || 1) - 1] || 'JAN';
   const cat = p.id && !String(p.id).startsWith('local-') ? 'VP-' + String(p.id).replace(/-/g, '').slice(0, 5).toUpperCase() : (p.id ? 'VP-PENDING' : 'VP-PREVIEW');
-  const hostLine = host ? 'PRESSED AT ' + host.toUpperCase() : '';
+  const hostLine = host ? 'MADE AT ' + host.toUpperCase() : '';
   ctx.setTransform(s, 0, 0, s, 0, 0);
   ctx.clearRect(0, 0, 400, 400);
   let dark = false;
@@ -159,11 +159,11 @@ export function drawPressing(canvas, p, { host = '' } = {}) {
     ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(258, 150, 40, 0, 7); ctx.fill();
     ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(258, 150, 4, 0, 7); ctx.fill();
     label(ctx, mon + ' 2026', 24, 44, fg, {});
-    label(ctx, 'MY 2026, PRESSED', 24, 60, fg, { alpha: .6 });
+    label(ctx, 'MY 2026 ON VINYL', 24, 60, fg, { alpha: .6 });
     ctx.save(); ctx.font = F.wide(22); ctx.fillStyle = t.dark; ctx.textAlign = 'center'; ctx.fillText(two(p.month || 1), 258, 158); ctx.restore();
     textBlock(ctx, up, { x: 24, y: 288, w: 352, h: 70 }, { font: F.serif, max: 64, min: 16, lh: 0.95, anchor: 'bottom' }, fg, rtl);
     ctx.fillStyle = fg; ctx.globalAlpha = .25; ctx.fillRect(24, 362, 352, 0.8); ctx.globalAlpha = 1;
-    markAt(ctx, 31, 377, fg, bg); label(ctx, cat, 44, 381, fg, { size: 11 }); label(ctx, hostLine || 'SIDE A \u00b7 TRACK 1', 376, 381, fg, { size: 9, align: 'right', alpha: .75, spacing: .7, maxW: 264 });
+    markAt(ctx, 31, 377, fg, bg); label(ctx, cat, 44, 381, fg, { size: 11 }); label(ctx, hostLine || 'ONE OF ONE', 376, 381, fg, { size: 9, align: 'right', alpha: .75, spacing: .7, maxW: 264 });
   } else if (p.sleeve === 'grid') {
     dark = true;
     const bg = t.a600, fg = '#fffcf5';
@@ -173,9 +173,9 @@ export function drawPressing(canvas, p, { host = '' } = {}) {
     [112, 200].forEach(y => { ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(376, y); ctx.stroke(); });
     ctx.save(); ctx.font = F.wide(92); ctx.fillStyle = fg; ctx.textAlign = 'right'; ctx.fillText(two(p.month || 1), 380, 100); ctx.restore();
     label(ctx, mon, 24, 44, fg, {}); label(ctx, '2026', 24, 60, fg, { alpha: .7 });
-    label(ctx, 'BEST TRACK', 120, 132, fg, { alpha: .7 });
+    label(ctx, 'BEST MOMENT', 120, 132, fg, { alpha: .7 });
     textBlock(ctx, up, { x: 24, y: 212, w: 352, h: 136 }, { font: F.wide, max: 52, min: 14, lh: 1.02 }, fg, rtl);
-    markAt(ctx, 31, 377, fg, bg); label(ctx, cat, 44, 381, fg, { size: 11 }); label(ctx, hostLine || 'SIDE A \u00b7 TRACK 1', 376, 381, fg, { size: 9, align: 'right', alpha: .8, spacing: .7, maxW: 264 });
+    markAt(ctx, 31, 377, fg, bg); label(ctx, cat, 44, 381, fg, { size: 11 }); label(ctx, hostLine || 'ONE OF ONE', 376, 381, fg, { size: 9, align: 'right', alpha: .8, spacing: .7, maxW: 264 });
   } else if (p.sleeve === 'stripe') {
     const bg = t.light, ink = '#1b1915';
     ctx.fillStyle = bg; ctx.fillRect(0, 0, 400, 400);
@@ -184,18 +184,18 @@ export function drawPressing(canvas, p, { host = '' } = {}) {
     label(ctx, mon + ' \u00b7 2026', 24, 28, ink, { alpha: .8 });
     textBlock(ctx, up, { x: 24, y: 176, w: 352, h: 156 }, { font: s2 => F.cond(s2, 600), max: 88, min: 16, lh: 0.94 }, ink, rtl);
     ctx.fillStyle = ink; ctx.globalAlpha = .2; ctx.fillRect(24, 362, 352, 0.8); ctx.globalAlpha = 1;
-    markAt(ctx, 31, 377, ink, bg); label(ctx, cat, 44, 381, ink, { size: 11 }); label(ctx, hostLine || 'SIDE A \u00b7 TRACK 1', 376, 381, ink, { size: 9, align: 'right', alpha: .7, spacing: .7, maxW: 264 });
+    markAt(ctx, 31, 377, ink, bg); label(ctx, cat, 44, 381, ink, { size: 11 }); label(ctx, hostLine || 'ONE OF ONE', 376, 381, ink, { size: 9, align: 'right', alpha: .7, spacing: .7, maxW: 264 });
   } else {
     // bulletin
     const bg = t.light, ink = '#1b1915';
     ctx.fillStyle = bg; ctx.fillRect(0, 0, 400, 400);
     ctx.fillStyle = t.a600; ctx.fillRect(24, 24, 352, 4);
-    label(ctx, 'MY 2026, PRESSED', 24, 50, ink, {}); label(ctx, mon, 376, 50, ink, { align: 'right' });
+    label(ctx, 'MY 2026 ON VINYL', 24, 50, ink, {}); label(ctx, mon, 376, 50, ink, { align: 'right' });
     textBlock(ctx, up, { x: 24, y: 70, w: 352, h: 214 }, { font: F.serif, max: 118, min: 18, lh: 0.9 }, ink, rtl);
     ctx.fillStyle = ink; ctx.globalAlpha = .25; ctx.fillRect(24, 300, 352, 0.8); ctx.globalAlpha = 1;
     ctx.save(); ctx.font = F.wide(46); ctx.fillStyle = t.a600; ctx.fillText(two(p.month || 1), 20, 354); ctx.restore();
-    label(ctx, 'BEST TRACK OF THE YEAR', 376, 326, ink, { align: 'right', alpha: .7 });
-    markAt(ctx, 31, 377, ink, bg); label(ctx, cat, 44, 381, ink, { size: 11 }); label(ctx, hostLine || 'SIDE A \u00b7 TRACK 1', 376, 381, ink, { size: 9, align: 'right', alpha: .7, spacing: .7, maxW: 264 });
+    label(ctx, 'BEST MOMENT OF THE YEAR', 376, 326, ink, { align: 'right', alpha: .7 });
+    markAt(ctx, 31, 377, ink, bg); label(ctx, cat, 44, 381, ink, { size: 11 }); label(ctx, hostLine || 'ONE OF ONE', 376, 381, ink, { size: 9, align: 'right', alpha: .7, spacing: .7, maxW: 264 });
   }
   grain(ctx, dark);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -204,5 +204,5 @@ export function drawPressing(canvas, p, { host = '' } = {}) {
 export function describePressing(p) {
   const t = THEMES[p.theme] || THEMES.coral;
   const sl = SLEEVES.find(x => x.id === p.sleeve) || SLEEVES[0];
-  return `Visitor record: "${p.title}", ${MONTHS_LONG[(p.month || 1) - 1]} 2026. ${t.name} ${sl.name.toLowerCase()} sleeve.`;
+  return `Visitor record: "${p.title}", ${MONTHS_LONG[(p.month || 1) - 1]} 2026. ${t.name} ${sl.name.toLowerCase()} cover.`;
 }

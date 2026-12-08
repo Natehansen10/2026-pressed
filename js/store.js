@@ -7,7 +7,7 @@
   API: getSpins(), addSpin(id), listPressings({limit, before}), getPressing(id),
        addPressing({title, month, theme, sleeve}), flagPressing(id), retryPending(localId), pending()
 */
-import { storage, getJSON, setJSON } from './util.js';
+import { storage, getJSON, setJSON } from './util.js?v=5';
 
 const RECORD_IDS = ['bracket', 'sold', 'boulder', 'ey', 'mayflower', 'thirty', 'montana'];
 const cfg = window.YIR_CONFIG || {};
@@ -71,7 +71,7 @@ async function req(path, { method = 'GET', body } = {}) {
       clearTimeout(t);
       if (res.status === 400) {
         // validation errors from the RPCs: surface the server's message verbatim, never retry
-        let msg = 'The plant could not accept that pressing.';
+        let msg = 'That record could not be saved. Try different wording.';
         try { const j = await res.json(); if (j && j.message) msg = j.message; } catch {}
         throw new StoreError(msg, { server: true });
       }

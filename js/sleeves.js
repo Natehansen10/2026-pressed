@@ -3,8 +3,10 @@
   Shared label system: catalog number + side/track in Barlow Condensed along the foot,
   the label mark (a small record) beside it, paper grain + ring wear added in CSS (.sleeve).
 */
-import { THEMES } from '../data/moments.js';
-import { esc } from './util.js';
+import { THEMES, RECORDS } from '../data/moments.js?v=5';
+/* "No. 3 of 7": position in the collection (display only) */
+const recNo = rec => Math.max(1, RECORDS.findIndex(r => r.id === rec.id) + 1);
+import { esc } from './util.js?v=5';
 
 let uidN = 0;
 const U = () => 's' + (++uidN);
@@ -19,7 +21,7 @@ const mark = (x, y, c, bg) => `<g transform="translate(${x} ${y})"><circle r="7"
 
 const foot = (rec, c, bg, y = 380, opacity = 1) => `<g class="tc" font-size="11" fill="${c}" opacity="${opacity}">
   ${mark(31, y - 4, c, bg)}<text x="44" y="${y}" letter-spacing="1.3">${rec.cat}</text>
-  <text x="376" y="${y}" text-anchor="end" letter-spacing="1.3">SIDE ${rec.side} \u00b7 TRACK ${rec.track}</text></g>`;
+  <text x="376" y="${y}" text-anchor="end" letter-spacing="1.3">NO. ${recNo(rec)} OF ${RECORDS.length}</text></g>`;
 
 function photoLayer(rec, t) {
   if (!rec.photo) return '';
@@ -231,12 +233,12 @@ function montana(rec, t) {
   <g transform="rotate(-6 312 102)">
     <circle cx="312" cy="96" r="46" fill="${t.a400}"/>
     <circle cx="312" cy="96" r="41" fill="none" stroke="${ink}" stroke-width=".7" opacity=".5"/>
-    <text class="tc" x="312" y="84" font-size="11" text-anchor="middle" fill="${ink}" letter-spacing="1.8">PRE-ORDER</text>
+    <text class="tc" x="312" y="84" font-size="11" text-anchor="middle" fill="${ink}" letter-spacing="1.8">COMING</text>
     <text class="ts" x="312" y="110" font-size="26" text-anchor="middle" fill="${ink}">AUG 15</text>
     <text class="tc" x="312" y="125" font-size="10.5" text-anchor="middle" fill="${ink}" letter-spacing="2">2027</text>
   </g>
-  <g transform="rotate(-4 120 356)" opacity=".7"><rect x="24" y="342" width="148" height="24" fill="none" stroke="${acc}" stroke-width="1.4"/><text class="tc" x="98" y="359" font-size="11.5" text-anchor="middle" fill="${acc}" letter-spacing="2.2">NOT YET PRESSED</text></g>
-  <g class="tc" font-size="11" fill="${ink}"><text x="376" y="380" text-anchor="end" letter-spacing="1.3">${rec.cat} \u00b7 SIDE ${rec.side} \u00b7 TRACK ${rec.track}</text></g>`;
+  <g transform="rotate(-4 120 356)" opacity=".7"><rect x="24" y="342" width="148" height="24" fill="none" stroke="${acc}" stroke-width="1.4"/><text class="tc" x="98" y="359" font-size="11.5" text-anchor="middle" fill="${acc}" letter-spacing="2.2">IN TRAINING</text></g>
+  <g class="tc" font-size="11" fill="${ink}"><text x="376" y="380" text-anchor="end" letter-spacing="1.3">${rec.cat} \u00b7 NO. ${recNo(rec)} OF ${RECORDS.length}</text></g>`;
 }
 
 const LAYOUTS = { bracket, sold, boulder, ey, mayflower, thirty, montana };
@@ -260,7 +262,7 @@ export function labelSVG(rec) {
   if (rec.unpressed) {
     return `<svg class="lbl" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="100" fill="#efe6d6"/>
     <circle cx="100" cy="100" r="92" fill="none" stroke="${t.dark}" stroke-width=".8" opacity=".25" stroke-dasharray="3 4"/>
-    <text class="tc" x="100" y="70" font-size="13" text-anchor="middle" fill="${t.dark}" letter-spacing="2.4" opacity=".7">NOT YET PRESSED</text>
+    <text class="tc" x="100" y="70" font-size="13" text-anchor="middle" fill="${t.dark}" letter-spacing="2.4" opacity=".7">COMING</text>
     <text class="ts" x="100" y="148" font-size="22" text-anchor="middle" fill="${t.a600}" font-style="italic">Aug 15, 2027</text>
     <circle class="hole" cx="100" cy="100" r="6"/></svg>`;
   }
@@ -272,8 +274,8 @@ export function labelSVG(rec) {
   <circle cx="100" cy="100" r="94" fill="none" stroke="${ink}" stroke-width=".6" opacity=".4"/>
   <text class="tc" font-size="17" fill="${ink}" letter-spacing="2.6"><textPath href="#${id}a" startOffset="50%" text-anchor="middle">${esc(rec.title.toUpperCase())}</textPath></text>
   <text class="tc" font-size="10" fill="${ink}" letter-spacing="2" opacity=".75"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${rec.cat} \u00b7 33\u2153 RPM \u00b7 STEREO</textPath></text>
-  <text class="tw" x="64" y="105" font-size="14" fill="${ink}" text-anchor="middle">${rec.side}</text>
-  <text class="tc" x="138" y="105" font-size="12" fill="${ink}" text-anchor="middle" letter-spacing="1.5">${rec.track}</text>
+  <text class="tc" x="64" y="105" font-size="12" fill="${ink}" text-anchor="middle" letter-spacing="1.5">NO. ${recNo(rec)}</text>
+  <text class="tc" x="138" y="105" font-size="12" fill="${ink}" text-anchor="middle" letter-spacing="1.5">OF ${RECORDS.length}</text>
   <circle class="hole" cx="100" cy="100" r="6"/></svg>`;
 }
 
@@ -304,6 +306,6 @@ export function comingSVG(c) {
     <text class="ts" x="24" y="88" font-size="56" fill="#2b2213">EY</text><text class="ts" x="24" y="140" font-size="56" fill="#2b2213">LOS ANGELES</text>`;
   }
   return SVG(`${art}
-  <g class="tc" font-size="11" fill="${c.id === 'grad27' ? t.light : t.dark}" letter-spacing="1.6" opacity=".8"><text x="24" y="382">NH-2027 \u00b7 PRE-ORDER</text><text x="376" y="382" text-anchor="end">${esc(c.date.toUpperCase())}</text></g>`,
-  { label: `Pre-order sleeve: ${c.title}, ${c.date}. ${c.note}.` });
+  <g class="tc" font-size="11" fill="${c.id === 'grad27' ? t.light : t.dark}" letter-spacing="1.6" opacity=".8"><text x="24" y="382">NH-2027 \u00b7 COMING</text><text x="376" y="382" text-anchor="end">${esc(c.date.toUpperCase())}</text></g>`,
+  { label: `Coming in 2027: ${c.title}, ${c.date}. ${c.note}.` });
 }

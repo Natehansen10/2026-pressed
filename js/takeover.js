@@ -2,12 +2,12 @@
   Record takeover: camera zoom on the wall, sleeve FLIP into the stage, vinyl slides out,
   liner notes wipe in. Also runs "Play the year" as auto-advancing story slides.
 */
-import { RECORDS, THEMES, SITE } from '../data/moments.js';
-import { $, $$, h, esc, reduced, applyTheme, clearTheme, daysUntil, fmt } from './util.js';
-import { sleeveHTML, vinylHTML } from './sleeves.js';
-import { sound } from './sound.js';
-import { markEls } from './marks.js';
-import { narration } from './narration.js';
+import { RECORDS, THEMES, SITE } from '../data/moments.js?v=5';
+import { $, $$, h, esc, reduced, applyTheme, clearTheme, daysUntil, fmt } from './util.js?v=5';
+import { sleeveHTML, vinylHTML } from './sleeves.js?v=5';
+import { sound } from './sound.js?v=5';
+import { markEls } from './marks.js?v=5';
+import { narration } from './narration.js?v=5';
 
 const END_THEME = { light: '#f3e7dc', dark: '#24100b', a400: '#e9b68f', a500: '#b4593b', a600: '#7a2a1a', cover: '#24100b' };
 const ICON = {
@@ -87,25 +87,25 @@ export function initTakeover(opts) {
   <section class="tk-intro" aria-labelledby="tkIntroTitle">
     <div class="tk-intro-inner">
       <p class="eyebrow">Play the year \u00b7 Intro</p>
-      <h2 class="serif" id="tkIntroTitle" tabindex="-1">2026, Pressed.</h2>
+      <h2 class="serif" id="tkIntroTitle" tabindex="-1">My 2026 on Vinyl</h2>
       <p class="tk-intro-by">Nate Hansen</p>
       <p class="tk-intro-script"></p>
       ${VOICE_BAR}
       <div class="acts">
         <button class="btn btn-primary" type="button" data-act="play" aria-pressed="false">${ICON.play}<span>Play</span></button>
-        <button class="btn" type="button" data-act="next"><span>Start track one</span>${ICON.next}</button>
+        <button class="btn" type="button" data-act="next"><span>Start record one</span>${ICON.next}</button>
       </div>
     </div>
   </section>
   <section class="tk-end" aria-labelledby="tkEndTitle">
     <div class="tk-end-inner">
       <div class="mini-sleeves" aria-hidden="true">${RECORDS.map(r => sleeveHTML(r)).join('')}</div>
-      <p class="eyebrow">End of side B</p>
-      <h2 class="serif" id="tkEndTitle" tabindex="-1">Thank you for listening.</h2>
-      <p>That was my 2026 in seven tracks, with one still waiting at the plant. See which records everyone else played most, or press your own year into the crate.</p>
+      <p class="eyebrow">That's the year</p>
+      <h2 class="serif" id="tkEndTitle" tabindex="-1">That was my 2026.</h2>
+      <p>Thanks for listening.</p>
       <div class="acts">
-        <button class="btn btn-primary" type="button" data-act="to-charts"><span>See the charts</span></button>
-        <button class="btn" type="button" data-act="to-plant"><span>Press your own</span></button>
+        <button class="btn btn-primary" type="button" data-act="to-charts"><span>See what's most played</span></button>
+        <button class="btn" type="button" data-act="to-plant"><span>Make your own</span></button>
         <button class="btn" type="button" data-act="replay"><span>Play it again</span></button>
       </div>
     </div>
@@ -153,8 +153,8 @@ function fill(rec) {
   const t = THEMES[rec.theme];
   applyTheme(document.documentElement, t);
   const i = idx(rec.id);
-  els.where.textContent = `Side ${rec.side} \u00b7 Track ${rec.track} of 7${state.story ? ' \u00b7 Playing the year' : ''}`;
-  els.month.textContent = `Side ${rec.side}, track ${rec.track} \u00b7 ${rec.unpressed ? 'Next: ' + rec.when : rec.when}`;
+  els.where.textContent = `Record ${i + 1} of 7${state.story ? ' \u00b7 Playing the year' : ''}`;
+  els.month.textContent = `Record ${i + 1} of 7 \u00b7 ${rec.unpressed ? 'Coming ' + rec.when : rec.when}`;
   els.title.textContent = rec.title;
   els.line.textContent = rec.line;
   els.why.textContent = rec.why;
@@ -179,7 +179,7 @@ function fill(rec) {
   els.prev.disabled = !prev && !state.story;
   els.prev.setAttribute('aria-label', prev ? `Previous record: ${prev.title}` : state.story ? 'Restart this record' : 'No previous record');
   els.next.disabled = !next && !state.story;
-  els.next.setAttribute('aria-label', next ? `Next record: ${next.title}` : state.story ? 'Finish: end of side B' : 'No next record');
+  els.next.setAttribute('aria-label', next ? `Next record: ${next.title}` : state.story ? 'Finish: that\u2019s the year' : 'No next record');
   root.classList.toggle('is-story', state.story);
 }
 
@@ -316,7 +316,7 @@ function enterIntro() {
   root.classList.add('is-intro');
   $('.tk-intro-script', root).textContent = SITE.intro.script;
   els.where.textContent = 'Play the year \u00b7 Intro';
-  setVoice(SITE.intro.audio, '2026, Pressed. Intro', RECORDS[0].audio);
+  setVoice(SITE.intro.audio, 'My 2026 on Vinyl. Intro', RECORDS[0].audio);
 }
 function leaveIntro() {
   if (!state.intro) return;
@@ -498,7 +498,7 @@ function goEnd() {
   els.progress.forEach(li => { li.className = 'is-done'; });
   root.classList.add('is-in', 'is-story', 'is-end', 'is-solid');
   root.classList.remove('is-out', 'is-ready');
-  els.where.textContent = 'End of side B';
+  els.where.textContent = 'That\u2019s the year';
   setTimeout(() => els.endTitle.focus({ preventScroll: true }), reduced() ? 0 : 200);
 }
 function leaveEnd() { state.end = false; root.classList.remove('is-end'); }

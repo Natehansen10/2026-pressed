@@ -1,9 +1,9 @@
 /* The pressing plant (form + live preview + press animation) and the crate (shared wall of visitor records). */
-import { THEMES } from '../data/moments.js';
-import { $, $$, h, reduced, getJSON, setJSON, storage, timeAgo, toast, copyText, scrollToId, applyTheme } from './util.js';
-import { store } from './store.js';
-import { sound } from './sound.js';
-import { drawPressing, fontsReady, SLEEVES, THEME_IDS, MONTHS, MONTHS_LONG, describePressing } from './press-art.js';
+import { THEMES } from '../data/moments.js?v=5';
+import { $, $$, h, reduced, getJSON, setJSON, storage, timeAgo, toast, copyText, scrollToId, applyTheme } from './util.js?v=5';
+import { store } from './store.js?v=5';
+import { sound } from './sound.js?v=5';
+import { drawPressing, fontsReady, SLEEVES, THEME_IDS, MONTHS, MONTHS_LONG, describePressing } from './press-art.js?v=5';
 
 const PAGE = 24;
 const COOLDOWN = 60_000, MAX_PRESSES = 5;
@@ -22,10 +22,10 @@ export const codepoints = s => [...s].length;
 export function validate(raw) {
   const t = String(raw).replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
   const n = codepoints(t);
-  if (n === 0) return 'Give your track a title first.';
+  if (n === 0) return 'Give your moment a name first.';
   if (n < 2) return 'Give it at least 2 characters.';
   if (n > 48) return `Keep it to 48 characters. You're at ${n}.`;
-  if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(t)) return 'No email addresses, please. The crate is public.';
+  if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(t)) return 'No email addresses, please. Everyone can see it.';
   if (/(https?:|www\.|\.(com|net|org|io|co|app|dev|xyz|ly|me|gg|tv|us|info|biz)\b)/i.test(t)) return 'Links can\u2019t go on a record. Name the moment itself.';
   if (/@/.test(t)) return 'No @handles. Keep it anonymous.';
   if (PHONE.test(t)) return 'That looks like a phone number. Leave contact info off the record.';
@@ -33,12 +33,19 @@ export function validate(raw) {
   const flat = low.replace(/[^a-z]/g, '');
   const words = low.split(/[^a-z]+/).filter(Boolean);
   if (BAD_STEMS.some(w => flat.includes(w)) || words.some(w => BAD_WORDS.has(w) || (w.endsWith('s') && BAD_WORDS.has(w.slice(0, -1)))))
-    return 'Let\u2019s keep the crate friendly. Try different wording.';
+    return 'Let\u2019s keep the wall friendly. Try different wording.';
   return '';
 }
 const SERVER_MSG = {
-  'title must be 2 to 48 characters': 'title must be 2 to 48 characters',
+  'title must be 2 to 48 characters': 'Keep it to 2 to 48 characters.',
+  'no links or contact details': 'No links or contact details, please.',
+  'please keep it friendly': 'Let\u2019s keep the wall friendly. Try different wording.',
+  'the plant is busy, try again in a minute': 'Lots of people are making records right now. Try again in a minute.',
+  'the crate is full': 'The wall is full. Thanks for visiting.',
+  'bad month': 'Pick a month first.',
 };
+/* server messages arrive in the database's words; show them in plain ones */
+const plainMsg = m => SERVER_MSG[String(m || '').trim().toLowerCase()] || m;
 
 function pressLog() { return getJSON(K.presses, []).filter(x => typeof x === 'number'); }
 function limitState() {
@@ -77,7 +84,7 @@ export async function initPlant() {
   $('#pLayouts').append(...SLEEVES.map(s => { const c = h('canvas', { width: 200, height: 200, 'aria-hidden': 'true' }); layoutCanvases.push([c, s.id]);
     return h('label', { class: 'layout-opt' }, h('input', { type: 'radio', name: 'sleeve', value: s.id, checked: s.id === sel.sleeve }), h('span', {}, c, s.name)); }));
 
-  const drawThumbs = () => layoutCanvases.forEach(([c, id]) => drawPressing(c, { title: input.value || 'Your best track', month: sel.month, theme: sel.theme, sleeve: id }));
+  const drawThumbs = () => layoutCanvases.forEach(([c, id]) => drawPressing(c, { title: input.value || 'Your best moment', month: sel.month, theme: sel.theme, sleeve: id }));
   const redraw = () => { if (drawQueued) return; drawQueued = true; requestAnimationFrame(() => { drawQueued = false; drawPreview(); drawThumbs(); }); };
 
   form.addEventListener('change', e => {
@@ -102,7 +109,7 @@ function sizeCanvas() {
 function current() { return { title: input.value, month: sel.month, theme: sel.theme, sleeve: sel.sleeve }; }
 function drawPreview() {
   drawPressing(canvas, current(), { host: siteHost() });
-  canvas.setAttribute('aria-label', 'Live preview: ' + describePressing({ ...current(), title: input.value.trim() || 'Your best track' }));
+  canvas.setAttribute('aria-label', 'Live preview: ' + describePressing({ ...current(), title: input.value.trim() || 'Your best moment' }));
 }
 // hard cap at 48 characters (code points, so an emoji counts once); typing stops, pastes are trimmed with a note
 function clampInput() {
@@ -128,12 +135,12 @@ function updateLimits() {
   const l = limitState();
   if (againBtn && againBtn.isConnected) {
     againBtn.disabled = !!(l.max || l.wait);
-    againBtn.firstChild.textContent = l.max ? 'Five pressings is the limit on one device' : l.wait ? `Press another in ${l.wait}s` : 'Press another';
+    againBtn.firstChild.textContent = l.max ? 'Five records is the limit on one device' : l.wait ? `You can make another in ${l.wait} second${l.wait === 1 ? '' : 's'}` : 'Make another';
   }
-  if (l.max) { btn.disabled = true; meta.textContent = 'Five pressings from this device. That is the limit, thank you.'; return; }
-  if (l.wait) { btn.disabled = true; meta.textContent = `The press is cooling down: ${l.wait}s`; return; }
+  if (l.max) { btn.disabled = true; meta.textContent = 'Five records from this device. That is the limit, thank you.'; return; }
+  if (l.wait) { btn.disabled = true; meta.textContent = `You can make another in ${l.wait} second${l.wait === 1 ? '' : 's'}`; return; }
   btn.disabled = false;
-  meta.textContent = l.left < MAX_PRESSES ? `${l.left} pressing${l.left === 1 ? '' : 's'} left on this device` : '';
+  meta.textContent = l.left < MAX_PRESSES ? `You can make ${l.left} more on this device` : '';
 }
 
 async function press() {
@@ -143,7 +150,7 @@ async function press() {
   const l = limitState();
   if (l.max || l.wait) { updateLimits(); return; }
   showErr('');
-  busy = true; btn.disabled = true; btn.querySelector('span').textContent = 'Pressing\u2026';
+  busy = true; btn.disabled = true; btn.querySelector('span').textContent = 'Making\u2026';
   statusEl.className = 'press-status'; statusEl.replaceChildren();
   const p = current();
   const anim = pressAnimation();
@@ -151,10 +158,10 @@ async function press() {
   try { row = await store.addPressing(p); }
   catch (e) { failure = e; }
   await anim;
-  busy = false; btn.querySelector('span').textContent = 'Press my record';
+  busy = false; btn.querySelector('span').textContent = 'Create my record';
   if (failure && failure.server) {
     // the server's own words, verbatim
-    showErr(SERVER_MSG[failure.message] || failure.message);
+    showErr(plainMsg(failure.message));
     updateLimits(); input.focus();
     return;
   }
@@ -193,12 +200,12 @@ async function downloadPng(row) {
   await fontsReady();
   const blob = await pngFor(row);
   if (!blob) { toast('Could not render the image'); return; }
-  const name = 'my-2026-pressed-' + (row.title.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 32) || 'record') + '.png';
+  const name = 'my-2026-record-' + (row.title.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 32) || 'record') + '.png';
   const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
   const url = URL.createObjectURL(blob);
   const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
-  toast('Sleeve saved as PNG');
+  toast('Cover saved as PNG');
   return file;
 }
 
@@ -207,15 +214,15 @@ function renderStatusOk(row) {
   applyTheme(statusEl, THEMES[row.theme] || THEMES.coral);
   const shared = store.status.mode !== 'local';
   statusEl.replaceChildren(
-    h('p', { class: 'ps-eyebrow', text: shared ? 'Pressed and shelved' : 'Pressed, saved on this device' }),
+    h('p', { class: 'ps-eyebrow', text: shared ? 'Your record is on the wall.' : 'Saved on this device' }),
     h('h3', { dir: 'auto', text: row.title }),
-    h('p', { text: shared ? 'It is in the crate now, for everyone who comes after you. Take a copy with you, or send someone the link.' : 'This site is in local mode right now, so the record is saved on this device only.' }),
+    h('p', { text: shared ? 'Everyone who visits after you will see it. Download the cover, or send someone the link.' : 'This site is in local mode right now, so the record is saved on this device only.' }),
     h('div', { class: 'acts' },
-      h('button', { class: 'btn', type: 'button', onclick: () => downloadPng(row) }, h('span', { text: 'Download sleeve' })),
+      h('button', { class: 'btn', type: 'button', onclick: () => downloadPng(row) }, h('span', { text: 'Download cover' })),
       shared ? h('button', { class: 'btn btn-outline', type: 'button', onclick: async () => toast((await copyText(shareUrl(row.id))) ? 'Link copied. It opens straight to your record.' : 'Copy failed. Long-press the address bar instead.') }, h('span', { text: 'Copy link' })) : null,
-      h('button', { class: 'btn btn-outline', type: 'button', onclick: () => crate.highlight(row.id) }, h('span', { text: 'See it in the crate' })),
+      h('button', { class: 'btn btn-outline', type: 'button', onclick: () => crate.highlight(row.id) }, h('span', { text: 'See it on the wall' })),
     ),
-    h('div', { class: 'ps-again' }, againBtn = h('button', { class: 'btn-text', type: 'button', onclick: pressAnother }, h('span', { text: 'Press another' }))),
+    h('div', { class: 'ps-again' }, againBtn = h('button', { class: 'btn-text', type: 'button', onclick: pressAnother }, h('span', { text: 'Make another' }))),
   );
   updateLimits();
   input.value = ''; input.dispatchEvent(new Event('input'));
@@ -233,15 +240,15 @@ function renderStatusPending(saved) {
       const mine = getJSON(K.mine, []); mine.push(row.id); setJSON(K.mine, mine);
       renderStatusOk(row);
     } catch (e) {
-      if (e.server) { store.dropPending(saved.id); crate.removeLocal(saved.id); statusEl.className = 'press-status is-warn'; statusEl.replaceChildren(h('p', { text: e.message })); return; }
+      if (e.server) { store.dropPending(saved.id); crate.removeLocal(saved.id); statusEl.className = 'press-status is-warn'; statusEl.replaceChildren(h('p', { text: plainMsg(e.message) })); return; }
       retry.disabled = false; retry.querySelector('span').textContent = 'Retry now';
       toast('Still offline. Your record is kept on this device.');
     }
   };
   statusEl.replaceChildren(
-    h('h3', { text: 'Pressed, not shared yet' }),
-    h('p', { text: 'We couldn\u2019t reach the crate, so your record is kept on this device for now. Retry when you are back online and it will join everyone else\u2019s.' }),
-    h('div', { class: 'acts' }, retry, h('button', { class: 'btn btn-outline', type: 'button', onclick: () => downloadPng(saved) }, h('span', { text: 'Download sleeve' }))),
+    h('h3', { text: 'Made, not shared yet' }),
+    h('p', { text: 'We couldn\u2019t reach the wall, so your record is kept on this device for now. Retry when you are back online and it will join everyone else\u2019s.' }),
+    h('div', { class: 'acts' }, retry, h('button', { class: 'btn btn-outline', type: 'button', onclick: () => downloadPng(saved) }, h('span', { text: 'Download cover' }))),
   );
   input.value = ''; input.dispatchEvent(new Event('input'));
 }
@@ -270,7 +277,7 @@ const crate = (() => {
 
   // a record kept on this device can be shared from the crate itself, later or after a reload
   function shareBtn(row, li) {
-    const b = h('button', { class: 'cr-report', type: 'button', 'data-retry': '', 'aria-label': `Share "${row.title}" to the crate now` }, 'Share now');
+    const b = h('button', { class: 'cr-report', type: 'button', 'data-retry': '', 'aria-label': `Share "${row.title}" to the wall now` }, 'Share now');
     b.onclick = async () => {
       if (b.disabled) return;
       b.disabled = true; b.textContent = 'Sharing\u2026';
@@ -279,9 +286,9 @@ const crate = (() => {
         const mine = getJSON(K.mine, []); mine.push(shared.id); setJSON(K.mine, mine);
         rows = rows.filter(x => x.id !== row.id); rows.unshift(shared);
         li.replaceWith(item(shared, { isNew: !reduced() })); syncEmpty();
-        toast('Shared. It is in the crate for everyone now.');
+        toast('Shared. It is on the wall for everyone now.');
       } catch (e) {
-        if (e.server) { store.dropPending(row.id); li.remove(); syncEmpty(); toast(e.message); return; }
+        if (e.server) { store.dropPending(row.id); li.remove(); syncEmpty(); toast(plainMsg(e.message)); return; }
         b.disabled = false; b.textContent = 'Share now';
         toast('Still offline. Your record is kept on this device.');
       }
@@ -331,9 +338,9 @@ const crate = (() => {
     for (let i = 0; i < want; i++) {
       const no = String(n + i + 1).padStart(3, '0');
       const first = i === 0;
-      const inner = [h('span', { class: 'slot-cut', 'aria-hidden': 'true' }), h('span', { class: 'slot-no', 'aria-hidden': 'true', text: `No. ${no}` }), h('span', { class: 'slot-cta', text: first ? 'Press yours' : 'Open slot' })];
+      const inner = [h('span', { class: 'slot-cut', 'aria-hidden': 'true' }), h('span', { class: 'slot-no', 'aria-hidden': 'true', text: `No. ${no}` }), h('span', { class: 'slot-cta', text: first ? 'Make yours' : 'Open spot' })];
       const li = h('li', { class: 'cr-item cr-slot' + (first ? ' is-next' : ''), 'aria-hidden': first ? null : 'true' },
-        first ? h('a', { class: 'slot-card', href: '#plant', 'data-scroll': 'plant', 'aria-label': `Open slot number ${n + 1}. Press your own record.` }, ...inner) : h('div', { class: 'slot-card' }, ...inner));
+        first ? h('a', { class: 'slot-card', href: '#plant', 'data-scroll': 'plant', 'aria-label': `Open spot number ${n + 1}. Make your own record.` }, ...inner) : h('div', { class: 'slot-card' }, ...inner));
       grid.append(li);
     }
   }
@@ -366,7 +373,7 @@ const crate = (() => {
       more.hidden = done;
     } catch (e) {
       sk.forEach(s => s.remove());
-      if (first) store.pending().forEach(p => grid.append(item(p, { pending: true })));
+      if (first) store.pending().forEach(p => { if (!grid.querySelector(`[data-id="${CSS.escape(p.id)}"]`)) grid.append(item(p, { pending: true })); });
       errorEl.hidden = false;
     }
     loading = false; grid.setAttribute('aria-busy', 'false');
@@ -390,8 +397,8 @@ const crate = (() => {
       if (row) { li = item(row, { isNew: true }); grid.prepend(li); syncEmpty(); }
       else {
         notice.hidden = false;
-        notice.replaceChildren(h('p', { class: 'serif', style: 'font-size:28px', text: failed ? 'Couldn\u2019t look that record up.' : 'This pressing is no longer in the crate.' }),
-          h('p', { text: failed ? 'The crate did not answer. Try the link again in a moment.' : 'It may have been removed after visitors reported it. Everything else is still here, newest first.' }));
+        notice.replaceChildren(h('p', { class: 'serif', style: 'font-size:28px', text: failed ? 'Couldn\u2019t look that record up.' : 'This record is no longer on the wall.' }),
+          h('p', { text: failed ? 'The wall did not answer. Try the link again in a moment.' : 'It may have been removed after visitors reported it. Everything else is still here, newest first.' }));
         highlightId = null;
         if (scroll) reveal(notice, 'start');
         return;
@@ -415,8 +422,8 @@ const crate = (() => {
       const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); load(true); } }, { rootMargin: '600px 0px' });
       io.observe($('#crate'));
       const setNote = s => {
-        if (s.mode === 'local') { noteEl.hidden = false; noteEl.className = 'mode-note'; noteEl.textContent = storage.ok ? 'Local mode: records you press are saved on this device only' : 'Local mode, and this browser blocks storage: pressings last until you leave'; }
-        else if (s.degraded) { noteEl.hidden = false; noteEl.className = 'mode-note is-warn'; noteEl.textContent = 'Can\u2019t reach the shared crate right now'; }
+        if (s.mode === 'local') { noteEl.hidden = false; noteEl.className = 'mode-note'; noteEl.textContent = storage.ok ? 'Local mode: records you make are saved on this device only' : 'Local mode, and this browser blocks storage: records last until you leave'; }
+        else if (s.degraded) { noteEl.hidden = false; noteEl.className = 'mode-note is-warn'; noteEl.textContent = 'Can\u2019t reach the shared wall right now'; }
         else noteEl.hidden = true;
       };
       store.onStatus(setNote); setNote(store.status);

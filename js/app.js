@@ -1,13 +1,13 @@
-/* 2026, PRESSED. App bootstrap: cover wall, routing, sections, charts. */
-import { RECORDS, THEMES, SITE, NUMBERS, COMING } from '../data/moments.js';
-import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js';
-import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js';
-import { store } from './store.js';
-import { sound } from './sound.js';
-import { initTakeover } from './takeover.js';
-import { markEls } from './marks.js';
-import { narration } from './narration.js';
-import { initPlant, crate } from './plant.js';
+/* My 2026 on Vinyl. App bootstrap: cover wall, routing, sections, charts. */
+import { RECORDS, THEMES, SITE, NUMBERS, COMING } from '../data/moments.js?v=5';
+import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js?v=5';
+import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js?v=5';
+import { store } from './store.js?v=5';
+import { sound } from './sound.js?v=5';
+import { initTakeover } from './takeover.js?v=5';
+import { markEls } from './marks.js?v=5';
+import { narration } from './narration.js?v=5';
+import { initPlant, crate } from './plant.js?v=5';
 
 const html = document.documentElement;
 const safe = (name, fn) => { try { return fn(); } catch (e) { console.error('[' + name + ']', e); } };
@@ -57,13 +57,13 @@ function buildWall() {
     b.innerHTML = `<div class="card">${vinylHTML(rec, { small: true }).replace('class="vinyl', 'class="vinyl peep')}<div class="cover">${sleeveHTML(rec)}</div></div><span class="sr-only">${esc(rec.title)}, ${esc(rec.when)}. ${esc(rec.alt)} Open the record.</span>`;
     tiles.set(rec.id, b);
   });
-  const sideList = side => RECORDS.filter(r => r.side === side).map(r => `<li><b>${r.side}${r.track}</b>${esc(r.title)}</li>`).join('');
+  const allList = () => RECORDS.map((r, i) => `<li><b>${i + 1}</b>${esc(r.title)}</li>`).join('');
   const special = {
-    title: () => { const d = h('div', { class: 'tile is-title', 'data-key': 'title' }); d.innerHTML = `<div class="card"><div class="cover"><div class="tile-art ta-title"><p class="t-eyebrow">${esc(SITE.name)}</p><p class="t-big" aria-hidden="true">2026,<br><em>Pressed.</em></p><p class="t-meta" aria-hidden="true"><span>LP \u00b7 7 tracks</span><span>Side A / B</span></p></div></div></div>`; return d; },
-    sides: () => { const b = h('button', { class: 'tile', type: 'button', 'data-key': 'sides', 'data-go': 'tracklist', 'aria-label': 'Tracklist: Side A and Side B. Jump to the tracklist.' }); b.innerHTML = `<div class="card"><div class="cover"><div class="tile-art ta-sides" aria-hidden="true"><p class="side-h">Side A</p><ol>${sideList('A')}</ol><p class="side-h">Side B</p><ol>${sideList('B')}</ol></div></div></div>`; return b; },
-    spins: () => { const b = h('button', { class: 'tile', type: 'button', 'data-key': 'spins', 'data-go': 'charts', 'aria-label': 'The charts. Total spins across all visitors.' }); b.innerHTML = `<div class="card"><div class="cover"><div class="tile-art ta-spins"><p class="t-eyebrow">The charts</p><div><p class="t-num" data-total>0</p><p class="t-sub">Total spins<br>all visitors</p></div></div></div></div>`; return b; },
-    yours: () => { const b = h('button', { class: 'tile', type: 'button', 'data-key': 'yours', 'data-go': 'plant', 'aria-label': 'Your record here. Go to the pressing plant and press your own 2026.' }); b.innerHTML = `<div class="card"><div class="cover"><div class="tile-art ta-yours" aria-hidden="true"><span class="t-ring"></span><p class="t-eyebrow">Open slot</p><p class="t-big">Your<br>record<br>here</p><p class="t-eyebrow">Press yours \u2192</p></div></div></div>`; return b; },
-    liner: () => { const b = h('button', { class: 'tile', type: 'button', 'data-key': 'liner', 'data-go': 'story', 'aria-label': 'Liner notes about Nate Hansen. Jump to the story.' }); b.innerHTML = `<div class="card"><div class="cover"><div class="tile-art ta-liner" aria-hidden="true"><p class="t-eyebrow">Liner notes</p><p class="t-big">Nate<br>Hansen</p><p>MAcc, BYU. Graduating April 2027.</p></div></div></div>`; return b; },
+    title: () => { const d = h('div', { class: 'tile is-title', 'data-key': 'title' }); d.innerHTML = `<div class="card"><div class="cover"><div class="tile-art ta-title"><p class="t-eyebrow">${esc(SITE.name)}</p><p class="t-big" aria-hidden="true">My 2026<br><em>on Vinyl</em></p><p class="t-meta" aria-hidden="true"><span>7 records</span></p></div></div></div>`; return d; },
+    sides: () => { const b = h('button', { class: 'tile', type: 'button', 'data-key': 'sides', 'data-go': 'tracklist', 'aria-label': 'The seven records. See all seven.' }); b.innerHTML = `<div class="card"><div class="cover"><div class="tile-art ta-sides" aria-hidden="true"><p class="side-h">The seven records</p><ol>${allList()}</ol></div></div></div>`; return b; },
+    spins: () => { const b = h('button', { class: 'tile', type: 'button', 'data-key': 'spins', 'data-go': 'charts', 'aria-label': 'Most played. Total plays, all visitors.' }); b.innerHTML = `<div class="card"><div class="cover"><div class="tile-art ta-spins"><p class="t-eyebrow">Most played</p><div><p class="t-num" data-total>0</p><p class="t-sub">Total plays,<br>all visitors</p></div></div></div></div>`; return b; },
+    yours: () => { const b = h('button', { class: 'tile', type: 'button', 'data-key': 'yours', 'data-go': 'plant', 'aria-label': 'Your record here. Make your own 2026 record.' }); b.innerHTML = `<div class="card"><div class="cover"><div class="tile-art ta-yours" aria-hidden="true"><span class="t-ring"></span><p class="t-eyebrow">Open spot</p><p class="t-big">Your<br>record<br>here</p><p class="t-eyebrow">Make yours \u2192</p></div></div></div>`; return b; },
+    liner: () => { const b = h('button', { class: 'tile', type: 'button', 'data-key': 'liner', 'data-go': 'story', 'aria-label': 'About Nate Hansen. Jump to the story.' }); b.innerHTML = `<div class="card"><div class="cover"><div class="tile-art ta-liner" aria-hidden="true"><p class="t-eyebrow">About</p><p class="t-big">Nate<br>Hansen</p><p>MAcc, BYU. Graduating April 2027.</p></div></div></div>`; return b; },
   };
   Object.entries(special).forEach(([k, fn]) => tiles.set(k, fn()));
   const fillerColors = ['#c06a15', '#8a2727', '#4a8022', '#a68a42', '#2952b5', '#2b8f8b'];
@@ -221,14 +221,12 @@ function buildStory() {
 const PLAY_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4l8.4-5.2z" fill="currentColor"/></svg>';
 function buildTracklist() {
   const wrap = $('#tracks');
-  ['A', 'B'].forEach(side => {
-    const recs = RECORDS.filter(r => r.side === side);
-    wrap.append(h('h3', { class: 'side-label' }, `Side ${side}`, h('span', { text: side === 'A' ? 'March to August' : 'August and beyond' })));
+  {
     const list = h('div', { class: 'd-list', role: 'list' });
-    recs.forEach(rec => {
+    RECORDS.forEach((rec, i) => {
       const t = THEMES[rec.theme];
       const card = h('article', { class: 'd-card', role: 'listitem', 'data-record': rec.id, style: `--t-600:${t.a600}` });
-      const meta = h('p', { class: 'd-meta' }, `Side ${rec.side} \u00b7 Track ${rec.track} \u00b7 ${rec.when}`, h('span', { class: 'd-dur', 'data-dur': rec.audio || '' }));
+      const meta = h('p', { class: 'd-meta' }, `No. ${i + 1} \u00b7 ${rec.when}`, h('span', { class: 'd-dur', 'data-dur': rec.audio || '' }));
       const art = h('div', { class: 'd-art' }); art.innerHTML = sleeveHTML(rec, { label: true });
       const open = h('button', { type: 'button', 'aria-label': `${rec.title}. Open the record` }, rec.title);
       open.onclick = () => router.go('#/record/' + rec.id, { source: art });
@@ -245,7 +243,7 @@ function buildTracklist() {
       list.append(card);
     });
     wrap.append(list);
-  });
+  }
   // narration length shows once it is known (metadata only, probed when the tracklist is near)
   const durs = $$('[data-dur]', wrap).filter(x => x.dataset.dur);
   const showDur = (src, d) => durs.forEach(x => { if (x.dataset.dur === src) x.textContent = isFinite(d) && d > 0 ? ` \u00b7 ${narration.fmt(d)}` : ''; });
@@ -259,7 +257,7 @@ function buildTracklist() {
     $$('.d-card', wrap).forEach(c => {
       const id = c.dataset.record, n = s ? s[id] || 0 : 0;
       c.classList.toggle('is-mine', mine.has(id));
-      c.querySelector('[data-you]').textContent = s ? `${fmt(n)} spin${n === 1 ? '' : 's'}${mine.has(id) ? ' \u00b7 including yours' : ''}` : '';
+      c.querySelector('[data-you]').textContent = s ? `${fmt(n)} play${n === 1 ? '' : 's'}${mine.has(id) ? ' \u00b7 including yours' : ''}` : '';
     });
   });
 }
@@ -271,7 +269,7 @@ function buildNumbers() {
     // the real value is always in the DOM as text; the count-up is a visual layer on top
     const final = n.value.toFixed(n.decimals);
     const dd = h('dd', {}, h('span', { class: 'sr-only', text: final }), h('span', { class: 'n-vis', 'aria-hidden': 'true', 'data-to': String(n.value), 'data-dec': String(n.decimals), text: final }));
-    strip.append(h('div', { class: 'num-cell' }, h('dt', { text: n.label }), dd, h('p', { class: 'note', text: n.note }), h('p', { class: 'ref', text: 'Track ' + n.ref })));
+    strip.append(h('div', { class: 'num-cell' }, h('dt', { text: n.label }), dd, h('p', { class: 'note', text: n.note }), h('p', { class: 'ref', text: 'No. ' + n.ref })));
   });
   if (reduced() || !('IntersectionObserver' in window)) return;
   // only count up if the strip has not been seen yet
@@ -301,7 +299,7 @@ function buildCharts() {
     const li = h('li', { class: 'ch-row', style: `--c:${t.a500}` },
       h('span', { class: 'ch-pos', 'aria-hidden': 'true', text: '\u00b7' }), art,
       h('div', { class: 'ch-main' }, h('p', { class: 'ch-title' }, btn), h('div', { class: 'ch-bar', 'aria-hidden': 'true' }, h('i'))),
-      h('p', { class: 'ch-count' }, h('span', { 'data-n': '' }, '0'), h('small', { text: 'spins' })));
+      h('p', { class: 'ch-count' }, h('span', { 'data-n': '' }, '0'), h('small', { text: 'plays' })));
     rows.set(rec.id, li); ol.append(li);
   });
   ol.classList.add('is-loading');
@@ -319,25 +317,25 @@ function buildCharts() {
       ol.append(li);
       li.querySelector('.ch-pos').textContent = n > 0 ? String(rank) : '\u00b7';
       li.querySelector('[data-n]').textContent = fmt(n);
-      li.querySelector('small').textContent = n === 1 ? 'spin' : 'spins';
+      li.querySelector('small').textContent = n === 1 ? 'play' : 'plays';
       li.querySelector('.ch-bar i').style.width = n > 0 ? Math.max(2, (n / max) * 100) + '%' : '0%';
       const tt = li.querySelector('.ch-title');
       let tag = tt.querySelector('.ch-you');
       if (mine.has(rec.id) && !tag) tt.append(h('span', { class: 'ch-you', text: 'You' }));
-      li.setAttribute('aria-label', `${n > 0 ? 'Number ' + rank + ': ' : 'Unranked: '}${rec.title}, ${fmt(n)} ${n === 1 ? 'spin' : 'spins'}${mine.has(rec.id) ? ', including yours' : ''}`);
+      li.setAttribute('aria-label', `${n > 0 ? 'Number ' + rank + ': ' : 'Unranked: '}${rec.title}, ${fmt(n)} ${n === 1 ? 'play' : 'plays'}${mine.has(rec.id) ? ', including yours' : ''}`);
     });
     if (!reduced()) rows.forEach((li, id) => {
       const dy = first.get(id) - li.getBoundingClientRect().top;
       if (Math.abs(dy) > 2) li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
     });
     empty.hidden = sum > 0;
-    total.textContent = `${fmt(sum)} ${sum === 1 ? 'spin' : 'spins'} so far`;
+    total.textContent = `${fmt(sum)} ${sum === 1 ? 'play' : 'plays'} so far`;
     you.textContent = mine.size ? `You have played ${mine.size} of 7` : 'You have not played one yet';
   };
   spinSubs.add(render);
   const setNote = st => {
-    if (st.mode === 'local') { note.hidden = false; note.className = 'mode-note'; note.textContent = 'Local mode: spins are counted on this device only'; }
-    else if (st.degraded) { note.hidden = false; note.className = 'mode-note is-warn'; note.textContent = 'Can\u2019t reach the shared charts. Showing this device only'; }
+    if (st.mode === 'local') { note.hidden = false; note.className = 'mode-note'; note.textContent = 'Local mode: plays are counted on this device only'; }
+    else if (st.degraded) { note.hidden = false; note.className = 'mode-note is-warn'; note.textContent = 'Can\u2019t reach the shared counts. Showing this device only'; }
     else note.hidden = true;
   };
   store.onStatus(setNote); setNote(store.status);
@@ -356,7 +354,7 @@ function buildComing() {
     const t = THEMES[c.theme];
     const sl = h('div', { class: 'cm-sleeve' });
     sl.innerHTML = `<div class="sleeve ${c.id === 'grad27' ? 'is-dark' : 'is-light'}" style="--cover:${t.cover}">${comingSVG(c)}</div>`;
-    sl.append(h('span', { class: 'cm-sticker', 'aria-hidden': 'true' }, 'Pre-order', h('b', { text: c.sticker || c.date })));
+    sl.append(h('span', { class: 'cm-sticker', 'aria-hidden': 'true' }, 'Coming', h('b', { text: c.sticker || c.date })));
     li.append(sl, h('h3', { class: 'serif cm-title', text: c.title }), h('p', { class: 'cm-note', text: `${c.note}. ${c.date}.` }));
     return li;
   }));
