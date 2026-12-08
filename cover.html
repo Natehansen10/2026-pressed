@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Cover render. 2026, Pressed.</title>
+<title>Cover render. My 2026 on Vinyl</title>
 <!--
   Render page for the share images. Not linked from the site.
   ?og     -> 1200 x 630 Open Graph card
@@ -19,6 +19,7 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); }
   body::before { opacity: .05; }
+  html:has(.is-og) body::before { opacity: .03; } /* og.png: same look, keeps the file under 500KB */
   .cv { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: var(--paper); }
   .cv-scrim { position: absolute; inset: 0; pointer-events: none; z-index: 1;
     background: radial-gradient(130vw 62vh at 50% calc(100% + 14vh), rgba(var(--shadow-deep), .9) 0%, rgba(var(--shadow-mid), .5) 34%, rgba(var(--shadow-soft), .16) 64%, rgba(var(--shadow-soft), 0) 100%); }
@@ -34,7 +35,7 @@
   .cv-wall .pulled .vinyl { transform: translateX(42%) rotate(30deg); }
   .cv-wall .pulled { margin: 0 calc(var(--s) * .36); }
   .cv-sub { position: absolute; z-index: 3; left: 5vw; right: 5vw; bottom: 3vh; display: flex; justify-content: space-between; font: 500 1.4vw/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: rgba(255,252,245,.82); }
-  .cv:not(.is-og) .cv-title { font-size: 16vw; top: 12vh; }
+  .cv:not(.is-og) .cv-title { font-size: 14vw; top: 13vh; }
   .cv:not(.is-og) .cv-wall { --s: 26vw; bottom: 10vh; gap: 2.6vw; }
   .cv:not(.is-og) .cv-head { top: 6vh; }
   /* og: wall lower, title tighter */
@@ -50,14 +51,14 @@
 <body>
 <div id="root"></div>
 <script type="module">
-  import { RECORDS } from './data/moments.js';
-  import { sleeveHTML, vinylHTML } from './js/sleeves.js';
+  import { RECORDS } from './data/moments.js?v=5';
+  import { sleeveHTML, vinylHTML } from './js/sleeves.js?v=5';
   const q = location.search;
   const root = document.getElementById('root');
   const by = id => RECORDS.find(r => r.id === id);
   if (q.includes('icon')) {
     root.innerHTML = `<div class="icon">${vinylHTML(by('bracket'))}</div>`;
-    root.querySelector('.vinyl .label').innerHTML = '<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#c06a15"/><text x="100" y="92" text-anchor="middle" font-family="Instrument Serif" font-size="46" fill="#fffcf5">2026</text><text x="100" y="128" text-anchor="middle" font-family="Barlow Condensed" font-weight="500" font-size="17" letter-spacing="3" fill="#fffcf5">PRESSED</text><circle cx="100" cy="100" r="5" fill="#1b1915"/></svg>';
+    root.querySelector('.vinyl .label').innerHTML = '<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#c06a15"/><text x="100" y="92" text-anchor="middle" font-family="Instrument Serif" font-size="46" fill="#fffcf5">2026</text><text x="100" y="128" text-anchor="middle" font-family="Barlow Condensed" font-weight="500" font-size="17" letter-spacing="3" fill="#fffcf5">ON VINYL</text><circle cx="100" cy="100" r="5" fill="#1b1915"/></svg>';
   } else if (q.includes('sheet')) {
     document.documentElement.classList.add('sheetmode');
     root.innerHTML = `<div class="sheet">${RECORDS.map(r => `<div style="aspect-ratio:1;border-radius:6px;overflow:hidden">${sleeveHTML(r)}</div>`).join('')}</div>`;
@@ -65,11 +66,11 @@
     const order = ['sold', 'boulder', 'bracket', 'mayflower', 'thirty'];
     const pulled = 'bracket';
     root.innerHTML = `<div class="cv ${q.includes('og') ? 'is-og' : ''}">
-      <div class="cv-head"><span>Nate Hansen</span><span>LP \u00b7 Seven tracks \u00b7 Side A / B</span></div>
-      <h1 class="cv-title">2026, <em>Pressed.</em></h1>
+      <div class="cv-head"><span>Nate Hansen</span><span>Seven records \u00b7 2026</span></div>
+      <h1 class="cv-title">My 2026 <em>on Vinyl</em></h1>
       <div class="cv-wall">${order.map(id => `<div class="${id === pulled ? 'pulled' : ''}">${vinylHTML(by(id), { small: true })}<div class="cover">${sleeveHTML(by(id))}</div></div>`).join('')}</div>
       <div class="cv-scrim"></div>
-      <div class="cv-sub"><span>A year in review as a record collection</span><span>Play the year \u00b7 Press your own</span></div>
+      <div class="cv-sub"><span>A year in review you can play</span><span>Play the year \u00b7 Make your own</span></div>
     </div>`;
   }
   document.fonts.ready.then(() => document.documentElement.dataset.ready = '1');

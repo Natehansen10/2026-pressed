@@ -1,6 +1,6 @@
-# 2026, PRESSED.
+# My 2026 on Vinyl
 
-Nate Hansen's year as a record collection. Seven records, a live chart of what visitors play, and a pressing plant where every visitor presses their own 2026 into a shared crate.
+Seven moments from Nate Hansen's 2026, each one a record you can play. A live "Most played" list counts what visitors play, and every visitor can make a record for their own year and add it to a shared wall.
 
 Pure static site: HTML, CSS and ES modules. No build step, no npm, no libraries. The only external requests are Google Fonts and the Supabase REST API.
 
@@ -18,10 +18,10 @@ Everything you would want to change lives in `data/moments.js`. The comment at t
 
 - Wording: edit `title`, `line` (the factual sentence) and `why` (the pull quote) for each record.
 - Numbers: the `numbers` array for each record, and `NUMBERS` for the "By the numbers" strip.
-- Photos: put an image in `assets/` and set `photo: 'assets/your-photo.jpg'` on a record. It is used inside the sleeve and in the takeover. Update `alt` to describe it.
+- Photos: put an image in `assets/` and set `photo: 'assets/your-photo.jpg'` on a record. It is used inside the cover and in the takeover. Update `alt` to describe it.
 - The `<noscript>` block in `index.html` repeats the seven moments as plain text. If you change wording in `moments.js`, change it there too.
-- Featuring marks: each record has a `marks` list (`name`, `src`, `href`, `ratio`, optional `thirdParty`, `tag`, `size`). Logos live in `assets/logos/` as one-color files; the site paints them in the record's color, so they never go on a sleeve. Set `SHOW_THIRD_PARTY_MARKS = false` at the top of `moments.js` to show EY, IRONMAN and NCAA as plain typeset names instead of their logos.
-- The liner-notes photo is `assets/nate-900.jpg` and `assets/nate-1600.jpg` (the browser picks one).
+- Featuring marks: each record has a `marks` list (`name`, `src`, `href`, `ratio`, optional `thirdParty`, `tag`, `size`). Logos live in `assets/logos/` as one-color files; the site paints them in the record's color, so they never go on a cover. Set `SHOW_THIRD_PARTY_MARKS = false` at the top of `moments.js` to show EY, IRONMAN and NCAA as plain typeset names instead of their logos.
+- The photo in the "About this year" section is `assets/nate-900.jpg` and `assets/nate-1600.jpg` (the browser picks one).
 
 ## Narration
 
@@ -30,7 +30,11 @@ Each record has a `script` (shown as the "Read along" transcript) and an `audio`
 1. Record or generate an MP3 per record and save them as `assets/audio/bracket.mp3`, `sold.mp3`, `boulder.mp3`, `ey.mp3`, `mayflower.mp3`, `thirty.mp3`, `montana.mp3`, plus `intro.mp3`.
 2. Set each `audio: ''` in `data/moments.js` to its path, for example `audio: 'assets/audio/boulder.mp3'`.
 
-That is all. With a file, Play reads the record aloud and the disc spins exactly as long as it plays; there is a scrub bar with elapsed and total time (tap, drag, or arrow keys), the takeover's sound button becomes Voice on / Voice muted, and Play the year moves on when each narration ends. Without a file (or if one fails to load) the record plays on the timer as before and the transcript is still there. Audio never starts without a tap and pauses when the tab is hidden or the record closes.
+That is all. With a file, Play reads the record aloud and the record turns exactly as long as it plays; there is a scrub bar with elapsed and total time (tap, drag, or arrow keys), the takeover's sound button becomes Voice on / Voice muted, and Play the year moves on when each narration ends. Without a file (or if one fails to load) the record plays on the timer as before and the transcript is still there. Audio never starts without a tap and pauses when the tab is hidden or the record closes.
+
+## Wording
+
+Visitor-facing copy uses plain words: record, cover, play, make, "Most played", "Records made by visitors" (the wall). Some code names still use the older record-press vocabulary (`plant`, `crate`, `sleeve`, `press`, `spin`, and the `#/crate/<id>` share links). Those are internal and stay as they are so existing links and the database keep working.
 
 ## Shared data (Supabase)
 
@@ -45,7 +49,7 @@ window.YIR_CONFIG = {
 };
 ```
 
-With `config.js` blank the site runs in local mode: spins and pressings are saved in this browser only, and the UI says so ("saved on this device"). If the remote save fails, the record is kept locally and the form shows an inline message with Retry.
+With `config.js` blank the site runs in local mode: plays and visitor records are saved in this browser only, and the UI says so ("saved on this device"). If the remote save fails, the record is kept locally and the form shows an inline message with Retry.
 
 ## Test modes
 
@@ -53,7 +57,7 @@ With `config.js` blank the site runs in local mode: spins and pressings are save
 - `?mock=remote&fail=1` forces every remote call to fail (error and retry states).
 - `?mock=local` forces local mode even when `config.js` is filled in.
 
-Mock and local modes keep their own "what I played" and "my pressings" lists, so testing never blocks a real first spin.
+Mock and local modes keep their own "what I played" and "records I made" lists, so testing never blocks a real first play.
 
 ## Deploy to GitHub Pages
 
