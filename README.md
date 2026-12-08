@@ -20,6 +20,17 @@ Everything you would want to change lives in `data/moments.js`. The comment at t
 - Numbers: the `numbers` array for each record, and `NUMBERS` for the "By the numbers" strip.
 - Photos: put an image in `assets/` and set `photo: 'assets/your-photo.jpg'` on a record. It is used inside the sleeve and in the takeover. Update `alt` to describe it.
 - The `<noscript>` block in `index.html` repeats the seven moments as plain text. If you change wording in `moments.js`, change it there too.
+- Featuring marks: each record has a `marks` list (`name`, `src`, `href`, `ratio`, optional `thirdParty`, `tag`, `size`). Logos live in `assets/logos/` as one-color files; the site paints them in the record's color, so they never go on a sleeve. Set `SHOW_THIRD_PARTY_MARKS = false` at the top of `moments.js` to show EY, IRONMAN and NCAA as plain typeset names instead of their logos.
+- The liner-notes photo is `assets/nate-900.jpg` and `assets/nate-1600.jpg` (the browser picks one).
+
+## Narration
+
+Each record has a `script` (shown as the "Read along" transcript) and an `audio` path. `SITE.intro` is the short welcome read on a title card before track one of Play the year.
+
+1. Record or generate an MP3 per record and save them as `assets/audio/bracket.mp3`, `sold.mp3`, `boulder.mp3`, `ey.mp3`, `mayflower.mp3`, `thirty.mp3`, `montana.mp3`, plus `intro.mp3`.
+2. Set each `audio: ''` in `data/moments.js` to its path, for example `audio: 'assets/audio/boulder.mp3'`.
+
+That is all. With a file, Play reads the record aloud and the disc spins exactly as long as it plays; there is a scrub bar with elapsed and total time (tap, drag, or arrow keys), the takeover's sound button becomes Voice on / Voice muted, and Play the year moves on when each narration ends. Without a file (or if one fails to load) the record plays on the timer as before and the transcript is still there. Audio never starts without a tap and pauses when the tab is hidden or the record closes.
 
 ## Shared data (Supabase)
 
