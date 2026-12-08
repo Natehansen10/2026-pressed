@@ -845,3 +845,11 @@ a.mark:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
   .cr-skel canvas, .cr-skel .sk { animation: none !important; }
 }
 html.rm-force *, html.rm-force *::before, html.rm-force *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+
+/* marks: larger and clearer (round 4) */
+.mark { opacity: .95; }
+.tk-marks { gap: 16px 36px; margin-top: 16px; min-height: 44px; }
+.tk-marks .mark-tag { font-size: 24px; }
+.tk-marks:hover .mark:not(:hover) { opacity: .6; }
+.d-marks .mark { opacity: .8; }
+.d-card:hover .d-marks .mark { opacity: 1; }
