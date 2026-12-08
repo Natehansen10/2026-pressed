@@ -1,2 +1,48 @@
-# 2026-pressed
-2026, Pressed. My year in review as a record collection.
+# 2026, PRESSED.
+
+Nate Hansen's year as a record collection. Seven records, a live chart of what visitors play, and a pressing plant where every visitor presses their own 2026 into a shared crate.
+
+Pure static site: HTML, CSS and ES modules. No build step, no npm, no libraries. The only external requests are Google Fonts and the Supabase REST API.
+
+## Run it locally
+
+```
+node server.js 5173
+```
+
+Then open http://127.0.0.1:5173/ . ES modules do not load from `file://`, so use the server (any static server works).
+
+## Edit the content
+
+Everything you would want to change lives in `data/moments.js`. The comment at the top explains each field.
+
+- Wording: edit `title`, `line` (the factual sentence) and `why` (the pull quote) for each record.
+- Numbers: the `numbers` array for each record, and `NUMBERS` for the "By the numbers" strip.
+- Photos: put an image in `assets/` and set `photo: 'assets/your-photo.jpg'` on a record. It is used inside the sleeve and in the takeover. Update `alt` to describe it.
+- The `<noscript>` block in `index.html` repeats the seven moments as plain text. If you change wording in `moments.js`, change it there too.
+
+## Shared data (Supabase)
+
+1. Run `supabase/schema.sql` in the Supabase SQL editor.
+2. Fill in `config.js`:
+
+```js
+window.YIR_CONFIG = {
+  supabaseUrl: "https://YOUR-PROJECT.supabase.co",
+  supabaseAnonKey: "YOUR-ANON-KEY",
+  siteUrl: "https://natehansen10.github.io/2026-pressed/"
+};
+```
+
+With `config.js` blank the site runs in local mode: spins and pressings are saved in this browser only, and the UI says so ("saved on this device"). If the remote save fails, the record is kept locally and the form shows an inline message with Retry.
+
+## Test modes
+
+- `?mock=remote` simulates the remote backend with latency and occasional failures.
+- `?mock=remote&fail=1` forces every remote call to fail (error and retry states).
+
+## Deploy to GitHub Pages
+
+All paths are relative, so it works under a subpath. If the repo is not named `2026-pressed`, replace `https://natehansen10.github.io/2026-pressed/` in `index.html` (canonical and Open Graph tags) and `config.js` (`siteUrl`).
+
+`cover.html` renders the share images (`?og`, `?cover`, `?icon`, `?sheet`). It is a tool, not part of the site.
