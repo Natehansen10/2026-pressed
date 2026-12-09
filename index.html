@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Barlow+Condensed:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/main.css?v=6">
+<link rel="stylesheet" href="css/main.css?v=7">
 <script>
   // Boot guard: decide the intro, and never leave a blank page if the app fails.
   (function () {
@@ -270,5 +270,14 @@
 <div class="takeover" id="takeover" role="dialog" aria-modal="true" aria-labelledby="tkTitle" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script>
+  // Nav gets a soft backing once the page content is scrolling under it.
+  (function () {
+    var d = document.documentElement, m = document.getElementById('main'), t = false;
+    function u() { t = false; if (m) d.classList.toggle('nav-solid', m.getBoundingClientRect().top < 96); }
+    function q() { if (!t) { t = true; requestAnimationFrame(u); } }
+    addEventListener('scroll', q, { passive: true }); addEventListener('resize', q); u();
+  })();
+</script>
 </body>
 </html>
