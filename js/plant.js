@@ -256,7 +256,7 @@ function renderStatusPending(saved) {
 /* ---------------- crate ---------------- */
 const crate = (() => {
   let grid, empty, errorEl, more, noteEl, notice;
-  let rows = [], cursor = null, loading = false, done = false, highlightId = null, wantScroll = false;
+  let rows = [], cursor = null, loading = false, done = false, highlightId = null, wantScroll = false; const justMade = [];
   const reported = () => new Set(getJSON(K.reported, []));
 
   function item(row, { pending = false, isNew = false } = {}) {
@@ -368,6 +368,8 @@ const crate = (() => {
       rows.push(...fresh);
       grid.querySelectorAll('.cr-slot').forEach(s => s.remove());
       grid.append(...fresh.map(r => item(r)));
+      // keep records made during this visit even if this list was requested before they were saved
+      if (first) justMade.filter(r => !rows.some(x => x.id === r.id)).forEach(r => { rows.unshift(r); grid.prepend(item(r)); });
       if (page.length) cursor = page[page.length - 1].created_at;
       done = page.length < PAGE;
       more.hidden = done;
@@ -431,7 +433,10 @@ const crate = (() => {
     highlight(id, o) { if (!grid) return; if (loading || !rows.length) { highlightId = id; wantScroll = o?.scroll !== false; if (!loading) load(true); return; } highlight(id, o); },
     addLocal(row, { pending = false, fly = false } = {}) {
       if (!grid) return;
-      rows.unshift(row);
+      // never show the same record twice (the wall may have loaded it a moment before the save returned)
+      grid.querySelectorAll(`[data-id="${CSS.escape(row.id)}"]`).forEach(x => x.remove());
+      rows = rows.filter(x => x.id !== row.id);
+      rows.unshift(row); if (!pending) justMade.push(row);
       const li = item(row, { pending, isNew: !reduced() });
       grid.prepend(li); errorEl.hidden = true; syncEmpty();
     },
