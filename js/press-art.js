@@ -2,7 +2,7 @@
   Visitor sleeves, drawn on canvas so the live preview, the crate and the 1080px PNG
   come from one renderer. Four layouts on the house grid (400 units, scaled).
 */
-import { THEMES } from '../data/moments.js?v=5';
+import { THEMES } from '../data/moments.js?v=6';
 
 export const SLEEVES = [
   { id: 'bulletin', name: 'Bulletin' },
@@ -145,6 +145,11 @@ export function drawPressing(canvas, p, { host = '' } = {}) {
   const mon = MONTHS[(p.month || 1) - 1] || 'JAN';
   const cat = p.id && !String(p.id).startsWith('local-') ? 'VP-' + String(p.id).replace(/-/g, '').slice(0, 5).toUpperCase() : (p.id ? 'VP-PENDING' : 'VP-PREVIEW');
   const hostLine = host ? 'MADE AT ' + host.toUpperCase() : '';
+  // p.listen = { kind: 'BOOK' | 'PODCAST', who: 'AUTHOR OR SHOW', num: '03', cat: 'NH-BK-03' } draws a listening cover
+  const L = p.listen || null;
+  const Lwho = L ? String(L.who || '').toLocaleUpperCase() : '';
+  const catX = L ? L.cat : cat, footX = L ? 'LISTENED IN 2026' : (hostLine || 'ONE OF ONE');
+  const big = L ? L.num : two(p.month || 1);
   ctx.setTransform(s, 0, 0, s, 0, 0);
   ctx.clearRect(0, 0, 400, 400);
   let dark = false;
@@ -158,12 +163,12 @@ export function drawPressing(canvas, p, { host = '' } = {}) {
     for (let r = 52; r < 122; r += 5) { ctx.beginPath(); ctx.arc(258, 150, r, 0, 7); ctx.stroke(); }
     ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(258, 150, 40, 0, 7); ctx.fill();
     ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(258, 150, 4, 0, 7); ctx.fill();
-    label(ctx, mon + ' 2026', 24, 44, fg, {});
-    label(ctx, 'MY 2026 ON VINYL', 24, 60, fg, { alpha: .6 });
-    ctx.save(); ctx.font = F.wide(22); ctx.fillStyle = t.dark; ctx.textAlign = 'center'; ctx.fillText(two(p.month || 1), 258, 158); ctx.restore();
+    label(ctx, L ? L.kind : mon + ' 2026', 24, 44, fg, {});
+    label(ctx, L ? Lwho : 'MY 2026 ON VINYL', 24, 60, fg, { alpha: .6, maxW: L ? 110 : 0 });
+    ctx.save(); ctx.font = F.wide(22); ctx.fillStyle = t.dark; ctx.textAlign = 'center'; ctx.fillText(big, 258, 158); ctx.restore();
     textBlock(ctx, up, { x: 24, y: 288, w: 352, h: 70 }, { font: F.serif, max: 64, min: 16, lh: 0.95, anchor: 'bottom' }, fg, rtl);
     ctx.fillStyle = fg; ctx.globalAlpha = .25; ctx.fillRect(24, 362, 352, 0.8); ctx.globalAlpha = 1;
-    markAt(ctx, 31, 377, fg, bg); label(ctx, cat, 44, 381, fg, { size: 11 }); label(ctx, hostLine || 'ONE OF ONE', 376, 381, fg, { size: 9, align: 'right', alpha: .75, spacing: .7, maxW: 264 });
+    markAt(ctx, 31, 377, fg, bg); label(ctx, catX, 44, 381, fg, { size: 11 }); label(ctx, footX, 376, 381, fg, { size: 9, align: 'right', alpha: .75, spacing: .7, maxW: 264 });
   } else if (p.sleeve === 'grid') {
     dark = true;
     const bg = t.a600, fg = '#fffcf5';
@@ -171,31 +176,31 @@ export function drawPressing(canvas, p, { host = '' } = {}) {
     ctx.strokeStyle = 'rgba(255,252,245,.28)'; ctx.lineWidth = 0.8;
     [112, 200, 288].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 24); ctx.lineTo(x, 356); ctx.stroke(); });
     [112, 200].forEach(y => { ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(376, y); ctx.stroke(); });
-    ctx.save(); ctx.font = F.wide(92); ctx.fillStyle = fg; ctx.textAlign = 'right'; ctx.fillText(two(p.month || 1), 380, 100); ctx.restore();
-    label(ctx, mon, 24, 44, fg, {}); label(ctx, '2026', 24, 60, fg, { alpha: .7 });
-    label(ctx, 'BEST MOMENT', 120, 132, fg, { alpha: .7 });
+    ctx.save(); ctx.font = F.wide(92); ctx.fillStyle = fg; ctx.textAlign = 'right'; ctx.fillText(big, 380, 100); ctx.restore();
+    label(ctx, L ? L.kind : mon, 24, 44, fg, {}); label(ctx, '2026', 24, 60, fg, { alpha: .7 });
+    label(ctx, L ? Lwho : 'BEST MOMENT', 120, 132, fg, { alpha: .7, maxW: L ? 250 : 0 });
     textBlock(ctx, up, { x: 24, y: 212, w: 352, h: 136 }, { font: F.wide, max: 52, min: 14, lh: 1.02 }, fg, rtl);
-    markAt(ctx, 31, 377, fg, bg); label(ctx, cat, 44, 381, fg, { size: 11 }); label(ctx, hostLine || 'ONE OF ONE', 376, 381, fg, { size: 9, align: 'right', alpha: .8, spacing: .7, maxW: 264 });
+    markAt(ctx, 31, 377, fg, bg); label(ctx, catX, 44, 381, fg, { size: 11 }); label(ctx, footX, 376, 381, fg, { size: 9, align: 'right', alpha: .8, spacing: .7, maxW: 264 });
   } else if (p.sleeve === 'stripe') {
     const bg = t.light, ink = '#1b1915';
     ctx.fillStyle = bg; ctx.fillRect(0, 0, 400, 400);
     [[t.a400, 0], [t.a500, 26], [t.a600, 52]].forEach(([c, o], i) => { ctx.fillStyle = c; ctx.fillRect(o, 40 + i * 34, 400 - o, 26); });
     ctx.fillStyle = t.dark; ctx.fillRect(78, 142, 322, 8);
-    label(ctx, mon + ' \u00b7 2026', 24, 28, ink, { alpha: .8 });
+    label(ctx, L ? L.kind + ' \u00b7 ' + Lwho : mon + ' \u00b7 2026', 24, 28, ink, { alpha: .8, maxW: L ? 352 : 0 });
     textBlock(ctx, up, { x: 24, y: 176, w: 352, h: 156 }, { font: s2 => F.cond(s2, 600), max: 88, min: 16, lh: 0.94 }, ink, rtl);
     ctx.fillStyle = ink; ctx.globalAlpha = .2; ctx.fillRect(24, 362, 352, 0.8); ctx.globalAlpha = 1;
-    markAt(ctx, 31, 377, ink, bg); label(ctx, cat, 44, 381, ink, { size: 11 }); label(ctx, hostLine || 'ONE OF ONE', 376, 381, ink, { size: 9, align: 'right', alpha: .7, spacing: .7, maxW: 264 });
+    markAt(ctx, 31, 377, ink, bg); label(ctx, catX, 44, 381, ink, { size: 11 }); label(ctx, footX, 376, 381, ink, { size: 9, align: 'right', alpha: .7, spacing: .7, maxW: 264 });
   } else {
     // bulletin
     const bg = t.light, ink = '#1b1915';
     ctx.fillStyle = bg; ctx.fillRect(0, 0, 400, 400);
     ctx.fillStyle = t.a600; ctx.fillRect(24, 24, 352, 4);
-    label(ctx, 'MY 2026 ON VINYL', 24, 50, ink, {}); label(ctx, mon, 376, 50, ink, { align: 'right' });
+    label(ctx, L ? L.kind : 'MY 2026 ON VINYL', 24, 50, ink, {}); label(ctx, L ? '2026' : mon, 376, 50, ink, { align: 'right' });
     textBlock(ctx, up, { x: 24, y: 70, w: 352, h: 214 }, { font: F.serif, max: 118, min: 18, lh: 0.9 }, ink, rtl);
     ctx.fillStyle = ink; ctx.globalAlpha = .25; ctx.fillRect(24, 300, 352, 0.8); ctx.globalAlpha = 1;
-    ctx.save(); ctx.font = F.wide(46); ctx.fillStyle = t.a600; ctx.fillText(two(p.month || 1), 20, 354); ctx.restore();
-    label(ctx, 'BEST MOMENT OF THE YEAR', 376, 326, ink, { align: 'right', alpha: .7 });
-    markAt(ctx, 31, 377, ink, bg); label(ctx, cat, 44, 381, ink, { size: 11 }); label(ctx, hostLine || 'ONE OF ONE', 376, 381, ink, { size: 9, align: 'right', alpha: .7, spacing: .7, maxW: 264 });
+    ctx.save(); ctx.font = F.wide(46); ctx.fillStyle = t.a600; ctx.fillText(big, 20, 354); ctx.restore();
+    label(ctx, L ? Lwho : 'BEST MOMENT OF THE YEAR', 376, 326, ink, { align: 'right', alpha: .7, maxW: L ? 250 : 0 });
+    markAt(ctx, 31, 377, ink, bg); label(ctx, catX, 44, 381, ink, { size: 11 }); label(ctx, footX, 376, 381, ink, { size: 9, align: 'right', alpha: .7, spacing: .7, maxW: 264 });
   }
   grain(ctx, dark);
   ctx.setTransform(1, 0, 0, 1, 0, 0);

@@ -1,13 +1,15 @@
 /* My 2026 on Vinyl. App bootstrap: cover wall, routing, sections, charts. */
-import { RECORDS, THEMES, SITE, NUMBERS, COMING } from '../data/moments.js?v=5';
-import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js?v=5';
-import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js?v=5';
-import { store } from './store.js?v=5';
-import { sound } from './sound.js?v=5';
-import { initTakeover } from './takeover.js?v=5';
-import { markEls } from './marks.js?v=5';
-import { narration } from './narration.js?v=5';
-import { initPlant, crate } from './plant.js?v=5';
+import { RECORDS, THEMES, SITE, COMING } from '../data/moments.js?v=6';
+import { shownNumbers, figureText, decimalsOf, unitWord, cardHref, pageHref, babyComing, handoff } from './figures.js?v=6';
+import { initFooterGlow, initFooterLinks } from './chrome.js?v=6';
+import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js?v=6';
+import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js?v=6';
+import { store } from './store.js?v=6';
+import { sound } from './sound.js?v=6';
+import { initTakeover } from './takeover.js?v=6';
+import { markEls } from './marks.js?v=6';
+import { narration } from './narration.js?v=6';
+import { initPlant, crate } from './plant.js?v=6';
 
 const html = document.documentElement;
 const safe = (name, fn) => { try { return fn(); } catch (e) { console.error('[' + name + ']', e); } };
@@ -263,30 +265,92 @@ function buildTracklist() {
 }
 let autoplay = null;
 
+/* By the numbers: a native scroll-snap carousel. Arrows and the position only show when it overflows. */
+const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const numFmt = (v, dec) => v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 function buildNumbers() {
-  const strip = $('#numStrip');
-  NUMBERS.forEach(n => {
-    // the real value is always in the DOM as text; the count-up is a visual layer on top
-    const final = n.value.toFixed(n.decimals);
-    const dd = h('dd', {}, h('span', { class: 'sr-only', text: final }), h('span', { class: 'n-vis', 'aria-hidden': 'true', 'data-to': String(n.value), 'data-dec': String(n.decimals), text: final }));
-    strip.append(h('div', { class: 'num-cell' }, h('dt', { text: n.label }), dd, h('p', { class: 'note', text: n.note }), h('p', { class: 'ref', text: 'No. ' + n.ref })));
+  const list = shownNumbers(), sec = $('#numbers'), track = $('#numsTrack');
+  if (!list.length) { sec.hidden = true; return; }
+  const total = list.length;
+  const cards = list.map((n, i) => {
+    const t = THEMES[n.theme], fig = figureText(n), dec = decimalsOf(n), href = cardHref(n);
+    const a = h('a', { class: 'nc', href, 'data-id': n.id, style: `--c-light:${t.light};--c-dark:${t.dark};--c-acc:${t.a600}` },
+      h('p', { class: 'nc-top', 'aria-hidden': 'true' }, h('span', { text: 'Fig. ' + String(i + 1).padStart(2, '0') }), n.asOf ? h('span', { text: n.asOf }) : null),
+      h('p', { class: 'nc-fig' },
+        h('span', { class: 'sr-only', text: fig + (n.unit ? ' ' + unitWord(n) : '') + ', ' }),
+        h('span', { class: 'n-vis', 'aria-hidden': 'true', 'data-to': n.display ? '' : String(n.value), 'data-dec': String(dec), text: fig }),
+        n.unit ? h('span', { class: 'nc-unit', 'aria-hidden': 'true', text: n.unit }) : null),
+      h('p', { class: 'nc-label', text: n.label }),
+      // the source line is always there (blank when empty) so labels line up across cards
+      n.source ? h('p', { class: 'nc-src' }, h('span', { class: 'sr-only', text: '. Source: ' }), n.source) : h('p', { class: 'nc-src', 'aria-hidden': 'true', text: '\u00a0' }),
+      h('span', { class: 'nc-more' }, h('span', { text: 'See more' })));
+    a.lastChild.insertAdjacentHTML('beforeend', ARROW);
+    a.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (href !== pageHref(n)) return;
+      // page-color handoff + a named element for cross-document view transitions (both optional)
+      handoff(t.dark);
+      try { sessionStorage.setItem('yir.from', 'home'); } catch {}
+      a.style.viewTransitionName = 'num-hero';
+    });
+    return h('li', { class: 'nc-li' }, a);
   });
+  track.replaceChildren(...cards);
+  // pageshow from the back/forward cache: drop the transition name so the next click can use it again
+  addEventListener('pageshow', () => $$('.nc', track).forEach(a => (a.style.viewTransitionName = '')));
+  const links = $$('.nc', track), ctl = $('#numsCtl'), prev = $('#numsPrev'), next = $('#numsNext'), pos = $('#numsPos');
+  const step = () => (links.length > 1 ? links[1].parentNode.offsetLeft - links[0].parentNode.offsetLeft : track.clientWidth) || 1;
+  const pad = () => parseFloat(getComputedStyle(track).paddingLeft) || 0;
+  const perPage = () => Math.max(1, Math.floor((track.clientWidth - pad()) / step()));
+  const behavior = () => (reduced() ? 'auto' : 'smooth');
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const max = track.scrollWidth - track.clientWidth, over = max > 2;
+    ctl.hidden = !over; sec.classList.toggle('is-scroller', over);
+    if (!over) return;
+    const sl = track.scrollLeft, atEnd = sl >= max - 2;
+    prev.disabled = sl <= 2; next.disabled = atEnd;
+    pos.textContent = `${atEnd ? total : Math.min(total, Math.round(sl / step()) + 1)} / ${total}`;
+  };
+  const q = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  track.addEventListener('scroll', update, { passive: true });
+  track.addEventListener('scrollend', update);
+  if ('ResizeObserver' in window) new ResizeObserver(q).observe(track); else addEventListener('resize', q);
+  prev.onclick = () => track.scrollBy({ left: -perPage() * step(), behavior: behavior() });
+  next.onclick = () => track.scrollBy({ left: perPage() * step(), behavior: behavior() });
+  track.addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) || e.altKey || e.metaKey || e.ctrlKey) return;
+    const idx = links.indexOf(document.activeElement);
+    if (idx >= 0) {
+      const j = e.key === 'Home' ? 0 : e.key === 'End' ? total - 1 : idx + (e.key === 'ArrowRight' ? 1 : -1);
+      if (!links[j]) return;
+      e.preventDefault(); links[j].focus({ preventScroll: true });
+      links[j].parentNode.scrollIntoView({ inline: 'start', block: 'nearest', behavior: behavior() });
+      return;
+    }
+    if (e.target !== track) return;
+    e.preventDefault();
+    if (e.key === 'Home') track.scrollTo({ left: 0, behavior: behavior() });
+    else if (e.key === 'End') track.scrollTo({ left: track.scrollWidth, behavior: behavior() });
+    else track.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * step(), behavior: behavior() });
+  });
+  // big figures shrink to fit their card if a long number would overflow
+  const fit = () => $$('.nc-fig', track).forEach(f => { f.style.fontSize = ''; const k = f.clientWidth / f.scrollWidth; if (k < 1) f.style.fontSize = (parseFloat(getComputedStyle(f).fontSize) * k * 0.97).toFixed(1) + 'px'; });
+  fit(); document.fonts?.ready.then(fit); addEventListener('resize', () => requestAnimationFrame(fit));
+  update();
+  // count-up: a visual layer only, for cards that come into view later. The real value is in the DOM.
   if (reduced() || !('IntersectionObserver' in window)) return;
-  // only count up if the strip has not been seen yet
-  if (strip.getBoundingClientRect().top < innerHeight) return;
-  const dds = $$('.n-vis', strip);
-  dds.forEach(d => { d.textContent = (0).toFixed(+d.dataset.dec); });
-  const io = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return; io.disconnect();
-    const t0 = performance.now(), D = 1600;
-    const step = now => {
-      const k = Math.min(1, (now - t0) / D), ek = 1 - Math.pow(1 - k, 4);
-      dds.forEach(d => { d.textContent = (+d.dataset.to * ek).toFixed(+d.dataset.dec); });
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }, { threshold: 0.35 });
-  io.observe(strip);
+  const seen = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0; };
+  const todo = links.filter(a => a.querySelector('.n-vis').dataset.to && !seen(a));
+  todo.forEach(a => { const d = a.querySelector('.n-vis'); d.textContent = numFmt(0, +d.dataset.dec); });
+  const run = d => {
+    const to = +d.dataset.to, dec = +d.dataset.dec, t0 = performance.now(), D = 1400;
+    const stepF = now => { const k = Math.min(1, (now - t0) / D), ek = 1 - Math.pow(1 - k, 4); d.textContent = numFmt(k < 1 ? to * ek : to, dec); if (k < 1) requestAnimationFrame(stepF); };
+    requestAnimationFrame(stepF);
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); run(e.target.querySelector('.n-vis')); }), { threshold: 0.6 });
+  todo.forEach(a => io.observe(a));
 }
 
 function buildCharts() {
@@ -349,12 +413,13 @@ function buildCharts() {
 }
 
 function buildComing() {
-  $('#comingRow').append(...COMING.map(c => {
+  $('#comingRow').append(...[babyComing(), ...COMING].filter(Boolean).map(c => {
     const li = h('li', { class: 'cm-item', 'data-id': c.id });
     const t = THEMES[c.theme];
     const sl = h('div', { class: 'cm-sleeve' });
     sl.innerHTML = `<div class="sleeve ${c.id === 'grad27' ? 'is-dark' : 'is-light'}" style="--cover:${t.cover}">${comingSVG(c)}</div>`;
-    sl.append(h('span', { class: 'cm-sticker', 'aria-hidden': 'true' }, 'Coming', h('b', { text: c.sticker || c.date })));
+    // the baby card prints its own date, so it skips the round sticker
+    if (c.id !== 'baby27') sl.append(h('span', { class: 'cm-sticker', 'aria-hidden': 'true' }, 'Coming', h('b', { text: c.sticker || c.date })));
     li.append(sl, h('h3', { class: 'serif cm-title', text: c.title }), h('p', { class: 'cm-note', text: `${c.note}. ${c.date}.` }));
     return li;
   }));
@@ -367,25 +432,6 @@ function initReveal() {
   els.forEach(e => io.observe(e));
 }
 
-function initFooterGlow() {
-  const con = $('#console'), blob = $('#blob');
-  if (reduced() || !fineMQ.matches) return;
-  let bx = 240, by = 120, vx = 0.9, vy = 0.6, mx = 0, my = 0, over = false, raf = 0, last = performance.now();
-  con.addEventListener('mouseenter', () => (over = true));
-  con.addEventListener('mouseleave', () => (over = false));
-  con.addEventListener('mousemove', e => { const r = con.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
-  const tick = t => {
-    const dt = Math.min(3, (t - last) / 16.67); last = t;
-    if (over) { bx += (mx - bx) * 0.1 * dt; by += (my - by) * 0.1 * dt; }
-    else { bx += vx * dt; by += vy * dt; if (bx < 0 || bx > con.offsetWidth) vx *= -1; if (by < 0 || by > con.offsetHeight) vy *= -1; }
-    blob.style.transform = `translate3d(${bx - 380}px, ${by - 380}px, 0)`;
-    raf = requestAnimationFrame(tick);
-  };
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
-    else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; }
-  }).observe(con);
-}
 
 function initNav() {
   const btn = $('#soundBtn');
@@ -426,13 +472,22 @@ function boot() {
   safe('reveal', initReveal);
   safe('scroll', initScroll);
   safe('footer', initFooterGlow);
+  safe('footer-links', initFooterLinks);
   safe('plant', () => initPlant().catch(e => console.error(e)));
   safe('crate', () => crate.init());
   spinSubs.add(s => { const el = $('[data-total]'); if (el) el.textContent = s ? fmt(totalSpins()) : '0'; });
   loadSpins().catch(e => console.warn(e));
   const r = location.hash;
   if (/^#\/(record|play)\//.test(r)) { html.classList.remove('intro'); router.route(); }
-  else { runIntro(); if (/^#\/crate\//.test(r)) router.route(); }
+  else {
+    runIntro();
+    if (/^#\/crate\//.test(r)) router.route();
+    else if (/^#[\w-]+$/.test(r) && document.getElementById(r.slice(1))) {
+      // plain anchors (e.g. index.html#numbers from a number page): land on the section, once more after layout settles
+      const el = document.getElementById(r.slice(1)), land = () => el.scrollIntoView({ block: 'start' });
+      requestAnimationFrame(land); setTimeout(() => { if (Math.abs(el.getBoundingClientRect().top) > 160) return; land(); }, 400);
+    }
+  }
   reduceMQ.addEventListener?.('change', () => location.reload());
 }
 

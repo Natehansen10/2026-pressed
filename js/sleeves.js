@@ -3,10 +3,10 @@
   Shared label system: catalog number + side/track in Barlow Condensed along the foot,
   the label mark (a small record) beside it, paper grain + ring wear added in CSS (.sleeve).
 */
-import { THEMES, RECORDS } from '../data/moments.js?v=5';
+import { THEMES, RECORDS } from '../data/moments.js?v=6';
 /* "No. 3 of 7": position in the collection (display only) */
 const recNo = rec => Math.max(1, RECORDS.findIndex(r => r.id === rec.id) + 1);
-import { esc } from './util.js?v=5';
+import { esc } from './util.js?v=6';
 
 let uidN = 0;
 const U = () => 's' + (++uidN);
@@ -287,7 +287,18 @@ export function vinylHTML(rec, { small = false } = {}) {
 export function comingSVG(c) {
   const t = THEMES[c.theme];
   let art = '';
-  if (c.id === 'montana27') {
+  if (c.id === 'baby27') {
+    // a small hand-set announcement card on warm cream: one fine rule, nothing else
+    const f = U();
+    art = `<defs><filter id="${f}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#5a3d0a" flood-opacity=".16"/></filter></defs>
+    <rect width="400" height="400" fill="${t.cover}"/>
+    <g transform="rotate(-1.2 200 196)"><rect x="66" y="60" width="268" height="272" rx="1.5" fill="#fffaf0" filter="url(#${f})"/>
+    <text class="tc" x="200" y="110" font-size="11.5" text-anchor="middle" fill="${t.a600}" letter-spacing="3.6">COMING IN 2027</text>
+    <text class="ts" x="200" y="184" font-size="60" text-anchor="middle" fill="${t.a600}" font-style="italic">Baby</text>
+    <text class="ts" x="200" y="240" font-size="58" text-anchor="middle" fill="${t.dark}" letter-spacing="1">HANSEN</text>
+    <path d="M176 266H224" stroke="${t.dark}" stroke-width=".8" opacity=".55"/>
+    <text class="tc" x="200" y="294" font-size="12.5" text-anchor="middle" fill="${t.dark}" letter-spacing="3.4" opacity=".8">DUE MAY 2027</text></g>`;
+  } else if (c.id === 'montana27') {
     art = `<rect width="400" height="400" fill="${t.cover}"/>
     <path d="M24 290 C 70 286, 96 262, 130 250 S 176 214, 204 196 S 240 160, 252 170 S 300 220, 376 252" stroke="${t.dark}" stroke-width="1.4" fill="none"/>
     <text class="ts" x="24" y="92" font-size="58" fill="${t.dark}">MONTANA</text><text class="ts" x="24" y="140" font-size="44" fill="${t.a600}" font-style="italic">140.6</text>`;
@@ -306,6 +317,41 @@ export function comingSVG(c) {
     <text class="ts" x="24" y="88" font-size="56" fill="#2b2213">EY</text><text class="ts" x="24" y="140" font-size="56" fill="#2b2213">LOS ANGELES</text>`;
   }
   return SVG(`${art}
-  <g class="tc" font-size="11" fill="${c.id === 'grad27' ? t.light : t.dark}" letter-spacing="1.6" opacity=".8"><text x="24" y="382">NH-2027 \u00b7 COMING</text><text x="376" y="382" text-anchor="end">${esc(c.date.toUpperCase())}</text></g>`,
+  ${`<g class="tc" font-size="11" fill="${c.id === 'grad27' ? t.light : t.dark}" letter-spacing="1.6" opacity=".8"><text x="24" y="382">NH-2027 \u00b7 COMING</text><text x="376" y="382" text-anchor="end">${esc(c.date.toUpperCase())}</text></g>`}`,
   { label: `Coming in 2027: ${c.title}, ${c.date}. ${c.note}.` });
+}
+
+/* By the numbers: a square cover for one number, on the same 400 grid and label system as the records.
+   Light covers for the paler themes, the record color for coral and cobalt. */
+const NUM_LIGHT = { orange: 1, gold: 1, brown: 1, sage: 1, teal: 1 };
+export function numberCoverColors(theme) {
+  const t = THEMES[theme] || THEMES.coral;
+  if (NUM_LIGHT[theme]) return { bg: theme === 'sage' || theme === 'teal' ? t.light : t.cover, ink: t.dark, acc: t.a600, light: true };
+  return { bg: t.cover, ink: t.light, acc: t.a400, light: false };
+}
+const GLYPH = ch => (/[0-9]/.test(ch) ? 0.5 : /[.,]/.test(ch) ? 0.24 : /[A-Z]/.test(ch) ? 0.58 : /\s/.test(ch) ? 0.25 : 0.44);
+export function numberFigureSize(fig, maxW = 352, max = 250) {
+  const em = [...String(fig)].reduce((a, ch) => a + GLYPH(ch), 0) || 1;
+  return Math.round(Math.min(max, maxW / em));
+}
+/* n: { figure, unit, label, source, theme }, i: position (1-based) */
+export function numberSVG(n, i = 1) {
+  const c = numberCoverColors(n.theme);
+  const fs = numberFigureSize(n.figure);
+  const fig = String(i).padStart(2, '0');
+  const src = String(n.source || '').toUpperCase();
+  const label = String(n.label || '').toUpperCase();
+  return SVG(`<rect width="400" height="400" fill="${c.bg}"/>
+  <rect x="24" y="24" width="352" height="3" fill="${c.acc}"/>
+  <g class="tc" font-size="12" fill="${c.ink}" letter-spacing="2.2"><text x="24" y="52">BY THE NUMBERS</text><text x="376" y="52" text-anchor="end" opacity=".75">FIG. ${fig}</text></g>
+  <text class="ts num-fig" x="18" y="${Math.round(286 - (250 - fs) * 0.18)}" font-size="${fs}" fill="${c.ink}" letter-spacing="-2">${esc(n.figure)}</text>
+  ${n.unit ? `<text class="ts" x="376" y="112" font-size="34" text-anchor="end" fill="${c.acc}" font-style="italic">${esc(n.unit)}</text>` : ''}
+  <text class="tc num-lbl" x="24" y="328" font-size="16" fill="${c.ink}" letter-spacing="2.2">${esc(label)}</text>
+  <rect x="24" y="352" width="352" height=".8" fill="${c.ink}" opacity=".25"/>
+  ${mark(31, 377, c.ink, c.bg)}
+  <g class="tc" font-size="11" fill="${c.ink}" letter-spacing="1.6"><text x="44" y="381">NH-2026 \u00b7 FIG. ${fig}</text><text class="num-src" x="376" y="381" text-anchor="end" opacity=".75">${esc(src)}</text></g>`);
+}
+export function numberSleeveHTML(n, i) {
+  const c = numberCoverColors(n.theme);
+  return `<div class="sleeve ${c.light ? 'is-light' : 'is-dark'}" style="--cover:${c.bg}">${numberSVG(n, i)}</div>`;
 }
