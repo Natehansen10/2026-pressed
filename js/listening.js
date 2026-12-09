@@ -1,10 +1,10 @@
 /* listening.html: every book and podcast as a record cover drawn here (no real cover art).
    Favorites first with my note, then Books, then Podcasts. A cover opens a small takeover. */
-import { THEMES } from '../data/moments.js?v=11';
-import { $, $$, h, esc, reduced, applyTheme } from './util.js?v=11';
-import { drawPressing, fontsReady, SLEEVES, THEME_IDS, MONTHS_LONG } from './press-art.js?v=11';
-import { books, podcasts } from './figures.js?v=11';
-import { initFooterGlow, initFooterLinks } from './chrome.js?v=11';
+import { THEMES } from '../data/moments.js?v=12';
+import { $, $$, h, esc, reduced, applyTheme } from './util.js?v=12';
+import { drawPressing, fontsReady, SLEEVES, THEME_IDS, MONTHS_LONG } from './press-art.js?v=12';
+import { books, podcasts } from './figures.js?v=12';
+import { initFooterGlow, initFooterLinks } from './chrome.js?v=12';
 
 const html = document.documentElement;
 const main = $('#lib-main');

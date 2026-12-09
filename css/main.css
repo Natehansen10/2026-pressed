@@ -911,12 +911,10 @@ html.rm-force *, html.rm-force *::before, html.rm-force *::after { transition-du
 .nc.has-wm { overflow: hidden; isolation: isolate; --wm-cut: color-mix(in srgb, var(--c-light) 50%, var(--paper)); }
 .nc-wm { position: absolute; z-index: -1; top: 11%; right: -8%; width: 64%; aspect-ratio: 1; color: var(--c-acc); opacity: .13; pointer-events: none; transition: opacity .5s var(--ease-hover); }
 .nc-wm svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.wm-heart .wm-a, .wm-heart .wm-b { transform-box: view-box; transform-origin: 100px 182px; transition: transform 1.8s cubic-bezier(.22, 1, .36, 1) .25s; }
-.wm-heart .wm-scar { transition: opacity 1.2s ease 1.2s; }
-.wm-heart.wm-pre:not(.wm-in) .wm-a { transform: translate(-7px, -3px) rotate(-7deg); }
-.wm-heart.wm-pre:not(.wm-in) .wm-b { transform: translate(7px, -3px) rotate(7deg); }
-.wm-heart.wm-pre:not(.wm-in) .wm-scar { opacity: 0; transition: none; }
-.wm-heart .wm-beat { transform-box: view-box; transform-origin: 100px 100px; }
+.wm-heart .wm-a, .wm-heart .wm-beat { transform-box: view-box; transform-origin: 100px 100px; }
+.wm-heart.wm-pre .wm-a { opacity: 0; transform: scale(.9); }
+.wm-heart.wm-in .wm-a { opacity: 1; transform: none; animation: wm-heart-in 2.8s cubic-bezier(.33, 0, .2, 1) .2s 1 both; }
+@keyframes wm-heart-in { 0% { opacity: 0; transform: scale(.9); } 50% { opacity: 1; transform: scale(1); } 60% { transform: scale(1.035); } 68% { transform: scale(1); } 76% { transform: scale(1.025); } 86%, 100% { opacity: 1; transform: scale(1); } }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .nc.has-wm:hover .nc-wm { opacity: .19; }
   .nc.has-wm:hover { --wm-cut: color-mix(in srgb, var(--c-light) 88%, var(--paper)); }

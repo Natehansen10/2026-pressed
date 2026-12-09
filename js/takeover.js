@@ -2,12 +2,12 @@
   Record takeover: camera zoom on the wall, sleeve FLIP into the stage, vinyl slides out,
   liner notes wipe in. Also runs "Play the year" as auto-advancing story slides.
 */
-import { RECORDS, THEMES, SITE } from '../data/moments.js?v=11';
-import { $, $$, h, esc, reduced, applyTheme, clearTheme, daysUntil, fmt } from './util.js?v=11';
-import { sleeveHTML, vinylHTML } from './sleeves.js?v=11';
-import { sound } from './sound.js?v=11';
-import { markEls } from './marks.js?v=11';
-import { narration } from './narration.js?v=11';
+import { RECORDS, THEMES, SITE } from '../data/moments.js?v=12';
+import { $, $$, h, esc, reduced, applyTheme, clearTheme, daysUntil, fmt } from './util.js?v=12';
+import { sleeveHTML, vinylHTML } from './sleeves.js?v=12';
+import { sound } from './sound.js?v=12';
+import { markEls } from './marks.js?v=12';
+import { narration } from './narration.js?v=12';
 
 const END_THEME = { light: '#f3e7dc', dark: '#24100b', a400: '#e9b68f', a500: '#b4593b', a600: '#7a2a1a', cover: '#24100b' };
 const ICON = {
