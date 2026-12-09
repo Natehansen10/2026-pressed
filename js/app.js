@@ -9,7 +9,7 @@ import { sound } from './sound.js?v=6';
 import { initTakeover } from './takeover.js?v=6';
 import { markEls } from './marks.js?v=6';
 import { narration } from './narration.js?v=6';
-import { initPlant, crate } from './plant.js?v=8';
+import { initPlant, crate } from './plant.js?v=9';
 
 const html = document.documentElement;
 const safe = (name, fn) => { try { return fn(); } catch (e) { console.error('[' + name + ']', e); } };

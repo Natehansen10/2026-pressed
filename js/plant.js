@@ -256,7 +256,7 @@ function renderStatusPending(saved) {
 /* ---------------- crate ---------------- */
 const crate = (() => {
   let grid, empty, errorEl, more, noteEl, notice;
-  let rows = [], cursor = null, loading = false, done = false, highlightId = null, wantScroll = false; const justMade = [];
+  let rows = [], cursor = null, loading = false, done = false, highlightId = null, wantScroll = false; const justMade = []; let startedOnce = false;
   const reported = () => new Set(getJSON(K.reported, []));
 
   function item(row, { pending = false, isNew = false } = {}) {
@@ -352,7 +352,7 @@ const crate = (() => {
 
   async function load(first = false) {
     if (loading || (done && !first)) return;
-    loading = true; errorEl.hidden = true; more.hidden = true;
+    loading = true; startedOnce = true; errorEl.hidden = true; more.hidden = true;
     grid.querySelectorAll('.cr-slot').forEach(s => s.remove());
     const sk = skeleton(first ? 6 : 3); grid.append(...sk);
     syncEmpty();
@@ -424,7 +424,7 @@ const crate = (() => {
       addEventListener('online', () => grid.querySelectorAll('.is-pending [data-retry]').forEach(b => b.click()));
       let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fillSlots, 150); });
       $('#crateRetry').onclick = () => load(true);
-      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); load(true); } }, { rootMargin: '600px 0px' });
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); if (!startedOnce) load(true); } }, { rootMargin: '600px 0px' });
       io.observe($('#crate'));
       const setNote = s => {
         if (s.mode === 'local') { noteEl.hidden = false; noteEl.className = 'mode-note'; noteEl.textContent = storage.ok ? 'Local mode: records you make are saved on this device only' : 'Local mode, and this browser blocks storage: records last until you leave'; }
