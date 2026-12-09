@@ -1,15 +1,15 @@
 /* My 2026 on Vinyl. App bootstrap: cover wall, routing, sections, charts. */
-import { RECORDS, THEMES, SITE, COMING } from '../data/moments.js?v=6';
-import { shownNumbers, figureText, decimalsOf, unitWord, cardHref, pageHref, babyComing, handoff } from './figures.js?v=6';
-import { initFooterGlow, initFooterLinks } from './chrome.js?v=6';
-import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js?v=6';
-import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js?v=6';
-import { store } from './store.js?v=6';
-import { sound } from './sound.js?v=6';
-import { initTakeover } from './takeover.js?v=6';
-import { markEls } from './marks.js?v=6';
-import { narration } from './narration.js?v=6';
-import { initPlant, crate } from './plant.js?v=9';
+import { RECORDS, THEMES, SITE, COMING } from '../data/moments.js?v=10';
+import { shownNumbers, figureText, decimalsOf, unitWord, cardHref, pageHref, babyComing, handoff } from './figures.js?v=10';
+import { initFooterGlow, initFooterLinks } from './chrome.js?v=10';
+import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js?v=10';
+import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js?v=10';
+import { store } from './store.js?v=10';
+import { sound } from './sound.js?v=10';
+import { initTakeover } from './takeover.js?v=10';
+import { markEls } from './marks.js?v=10';
+import { narration } from './narration.js?v=10';
+import { initPlant, crate } from './plant.js?v=10';
 
 const html = document.documentElement;
 const safe = (name, fn) => { try { return fn(); } catch (e) { console.error('[' + name + ']', e); } };

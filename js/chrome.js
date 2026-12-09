@@ -1,6 +1,6 @@
 /* Shared page chrome for every page: the footer glow and the footer links that depend on data. */
-import { $, h, reduced, fineMQ } from './util.js?v=6';
-import { shownNumbers, hasListening } from './figures.js?v=6';
+import { $, h, reduced, fineMQ } from './util.js?v=10';
+import { shownNumbers, hasListening } from './figures.js?v=10';
 
 export function initFooterGlow() {
   const con = $('#console'), blob = $('#blob');

@@ -1,9 +1,9 @@
 /* Numbers and listening data, filtered once. Every page reads the numbers through here, so an
    entry whose value is null (or the baby while SHOW_BABY is false) can never leak into a card,
    a page, a prev/next link or the footer. */
-import { NUMBERS, SHOW_BABY, BABY_COMING } from '../data/numbers.js?v=6';
-import { BOOKS, PODCASTS } from '../data/listening.js?v=6';
-import { THEMES } from '../data/moments.js?v=6';
+import { NUMBERS, SHOW_BABY, BABY_COMING } from '../data/numbers.js?v=10';
+import { BOOKS, PODCASTS } from '../data/listening.js?v=10';
+import { THEMES } from '../data/moments.js?v=10';
 
 const isReal = v => typeof v === 'number' && isFinite(v);
 
