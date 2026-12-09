@@ -33,6 +33,12 @@ export const SHOW_BABY = true;
 
 export const NUMBERS = [
   {
+    id: 'heart', value: 1, unit: '', label: 'New heart for my dad',
+    source: '', asOf: '2026', theme: 'coral',
+    story: ["My dad had a heart transplant this year. Of everything on this page, it is the number that matters most to me."],
+    series: null, highlights: [], related: [],
+  },
+  {
     id: 'tokens', value: 7300000000, display: '7.3B', unit: '', label: 'Claude Code tokens',
     source: 'Claude Code /stats', asOf: 'Dec 8, 2026', theme: 'orange',
     story: ["I opened Claude Code for the first time on May 14. Since then it has processed about 7.3 billion tokens for me. Most of that is Claude re-reading the project it is working on, which is how it keeps track of a codebase between steps."],
