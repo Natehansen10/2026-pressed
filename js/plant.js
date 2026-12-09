@@ -387,7 +387,10 @@ const crate = (() => {
   function reveal(el, block = 'center') {
     const go = b => el.scrollIntoView({ behavior: b, block });
     go(reduced() ? 'auto' : 'smooth');
-    setTimeout(() => { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) go('auto'); }, 900);
+    // sections above can change height as they render, so re-check a few times unless the visitor takes over
+    let stop = false; const off = () => { stop = true; };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, off, { once: true, passive: true }));
+    [900, 1600, 2600, 4000].forEach(ms => setTimeout(() => { if (stop || !el.isConnected) return; const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) go('auto'); }, ms));
   }
   async function highlight(id, { scroll = true } = {}) {
     highlightId = id; wantScroll = false;
