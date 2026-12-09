@@ -33,9 +33,12 @@ export const SHOW_BABY = true;
 
 export const NUMBERS = [
   {
-    id: 'tokens', value: null, unit: '', label: 'Claude tokens used',
-    source: 'Claude Code usage logs', asOf: '', theme: 'orange',
-    story: [], series: null, highlights: [], related: ['thirty'],
+    id: 'tokens', value: 7300000000, display: '7.3B', unit: '', label: 'Claude Code tokens',
+    source: 'Claude Code /stats', asOf: 'Dec 8, 2026', theme: 'orange',
+    story: ["I opened Claude Code for the first time on May 14. Since then it has processed about 7.3 billion tokens for me. Most of that is Claude re-reading the project it is working on, which is how it keeps track of a codebase between steps."],
+    series: null,
+    highlights: [{ value: '28.1M', label: 'tokens Claude wrote' }, { value: '79', label: 'sessions' }, { value: '76', label: 'days I used it' }],
+    related: ['thirty', 'mayflower'],
   },
   {
     id: 'prs', value: 337, unit: '', label: 'Pull requests merged',
