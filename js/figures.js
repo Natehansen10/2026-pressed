@@ -23,7 +23,7 @@ export const unitShort = n => (!n.unit ? '' : n.unit);
 /* one plain sentence, e.g. "70.3 miles raced in one day" */
 export const sentence = n => {
   const u = unitWord(n), l = n.label || '';
-  const lower = /^[A-Z][a-z]/.test(l) && !/^(Claude|Google|Ironman|GitHub|Strava|Libby|Apple)\b/.test(l) ? l[0].toLowerCase() + l.slice(1) : l;
+  const lower = /^[A-Z][a-z]/.test(l) && !/^(Claude|Southwest|Google|Ironman|GitHub|Strava|Libby|Apple)\b/.test(l) ? l[0].toLowerCase() + l.slice(1) : l;
   if (u && /^miles?\b/i.test(l)) return `${figureText(n)} ${lower}`;
   return [figureText(n), u, lower].filter(Boolean).join(' ');
 };
