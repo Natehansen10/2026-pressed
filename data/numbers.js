@@ -1,0 +1,128 @@
+/*
+  BY THE NUMBERS
+  The cards in the "By the numbers" carousel on the home page, and the page each one opens
+  (number.html?n=<id>). Cards show in the order of this list.
+
+  Every entry:
+    id          short and unique, used in the page address: number.html?n=prs
+    value       the number itself, e.g. 335 or 70.3.
+                null means "not filled in yet": the entry is hidden everywhere
+                (no card, no page, no link, no gap). Only put real numbers here.
+    display     optional. How the number is printed when it should not be printed as-is,
+                e.g. "1.2B" for 1200000000. Leave it out to print value with commas.
+    unit        optional. "mi" prints as miles. Anything else prints as written.
+    label       one line, says what the number counts: "Pull requests merged"
+    source      where the number comes from, e.g. "GitHub". "" to leave it off.
+    asOf        when it was counted, e.g. "Dec 8, 2026". "" to leave it off.
+    theme       one of: orange, coral, sage, gold, cobalt, teal, brown
+    story       paragraphs for the number's page, in my own words. [] for none.
+    series      optional chart on the number's page, bars by month:
+                  { label: 'Pull requests by month', points: [{ k: 'Jan', v: 12 }, { k: 'Feb', v: 30 }] }
+                null for no chart.
+    highlights  optional small figures on the number's page: [{ value: '113', label: 'in public repos' }]
+    related     record ids from data/moments.js that this number goes with:
+                bracket, sold, boulder, ey, mayflower, thirty, montana
+    href        optional. Send the card somewhere else instead of the number's page,
+                e.g. 'listening.html' (only used once data/listening.js has something in it).
+
+  Anything left empty is simply left off the page. The page still looks finished.
+*/
+
+/* Baby news. Set to false to hide both the "Baby Hansen" cover in "Coming in 2027" and the baby number. */
+export const SHOW_BABY = true;
+
+export const NUMBERS = [
+  {
+    id: 'tokens', value: null, unit: '', label: 'Claude tokens used',
+    source: 'Claude Code usage logs', asOf: '', theme: 'orange',
+    story: [], series: null, highlights: [], related: ['thirty'],
+  },
+  {
+    id: 'prs', value: 337, unit: '', label: 'Pull requests merged',
+    source: 'GitHub', asOf: 'Dec 8, 2026', theme: 'cobalt',
+    story: ["Almost everything I shipped this year went through a pull request, from Mayflower's internal tools to my own apps."],
+    series: { label: 'Merged by month', points: [{"k":"Jan","v":0},{"k":"Feb","v":0},{"k":"Mar","v":0},{"k":"Apr","v":0},{"k":"May","v":0},{"k":"Jun","v":3},{"k":"Jul","v":1},{"k":"Aug","v":3},{"k":"Sep","v":0},{"k":"Oct","v":137},{"k":"Nov","v":91},{"k":"Dec","v":102}] },
+    highlights: [{ value: '113', label: 'in public repos' }, { value: '137', label: 'in October, my biggest month' }],
+    related: ['thirty', 'mayflower'],
+  },
+  {
+    id: 'run', value: null, unit: 'mi', label: 'Miles run',
+    source: 'Strava', asOf: '', theme: 'sage',
+    story: [], series: null, highlights: [], related: ['boulder', 'montana'],
+  },
+  {
+    id: 'bike', value: null, unit: 'mi', label: 'Miles biked',
+    source: 'Strava', asOf: '', theme: 'sage',
+    story: [], series: null, highlights: [], related: ['boulder', 'montana'],
+  },
+  {
+    id: 'flights', value: 10, unit: '', label: 'Southwest flights',
+    source: 'Southwest confirmation emails', asOf: 'Dec 8, 2026', theme: 'gold',
+    story: ["Four trips this year: New York in May, Spokane in June, Long Beach in September and San Diego in November."],
+    series: null,
+    highlights: [{ value: '4', label: 'trips' }, { value: '4', label: 'flights to New York and back' }],
+    related: [],
+  },
+  {
+    id: 'weddings', value: 2, unit: '', label: 'Family weddings',
+    source: '', asOf: '', theme: 'coral',
+    story: ["My sister got married this year, and so did Lydia's brother."],
+    series: null, highlights: [], related: [],
+  },
+  {
+    // shown only while SHOW_BABY is true
+    id: 'baby', value: 1, unit: '', label: 'Baby on the way',
+    source: '', asOf: 'due May 2027', theme: 'gold',
+    story: ['Lydia and I are expecting our first in May.'],
+    series: null, highlights: [], related: [],
+  },
+  {
+    id: 'books', value: null, unit: '', label: 'Books listened to',
+    source: 'Libby', asOf: '', theme: 'brown',
+    story: [], series: null, highlights: [], related: [], href: 'listening.html',
+  },
+  {
+    id: 'podcasts', value: null, unit: '', label: 'Podcast episodes',
+    source: 'Apple Podcasts', asOf: '', theme: 'brown',
+    story: [], series: null, highlights: [], related: [], href: 'listening.html',
+  },
+  {
+    id: 'builds', value: 30, unit: '', label: 'Projects on my portfolio',
+    source: 'My portfolio', asOf: '', theme: 'teal',
+    story: ['30 projects on my portfolio, from GolfLive and Rullo to Cougar Vault.', 'AI let me turn ideas into products people can actually use.'],
+    series: null, highlights: [], related: ['thirty'],
+  },
+  {
+    id: 'miles703', value: 70.3, unit: 'mi', label: 'Raced in one day',
+    source: 'Ironman 70.3 Boulder', asOf: 'Jun 2026', theme: 'sage',
+    story: ['Finished Ironman 70.3 Boulder. 1.2 mile swim, 56 mile bike, 13.1 mile run.'],
+    series: null,
+    highlights: [{ value: '1.2', label: 'mile swim' }, { value: '56', label: 'mile bike' }, { value: '13.1', label: 'mile run' }],
+    related: ['boulder'],
+  },
+  {
+    id: 'sold', value: 1, unit: '', label: 'Business sold',
+    source: '', asOf: 'May 2026', theme: 'coral',
+    story: ['Lyds Skin Bar, the skin care business my wife Lydia and I co-founded in August 2022, sold in May 2026.'],
+    series: null, highlights: [], related: ['sold'],
+  },
+  {
+    id: 'reviews', value: 230, unit: '', label: 'Reviews at 5.0',
+    source: 'Lyds Skin Bar on Google', asOf: 'May 2026', theme: 'coral',
+    story: [],
+    series: null,
+    highlights: [{ value: '5.0', label: 'Google rating' }],
+    related: ['sold'],
+  },
+  {
+    id: 'togo', value: 140.6, unit: 'mi', label: 'Miles to go',
+    source: 'Ironman Montana', asOf: 'Race day Aug 15, 2027', theme: 'brown',
+    story: ['Training for my first full Ironman: Ironman Montana, August 15, 2027.'],
+    series: null,
+    highlights: [{ value: '2.4', label: 'mile swim' }, { value: '112', label: 'mile bike' }, { value: '26.2', label: 'mile run' }],
+    related: ['montana'],
+  },
+];
+
+/* The "Coming in 2027" cover for the baby. Shown only while SHOW_BABY is true. */
+export const BABY_COMING = { id: 'baby27', title: 'Baby Hansen', date: 'May 2027', note: 'Our first', theme: 'gold' };

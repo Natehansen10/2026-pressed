@@ -177,6 +177,7 @@ export const RECORDS = [
   },
 ];
 
+/* No longer shown since the numbers carousel: the home page reads data/numbers.js. Kept for reference. */
 export const NUMBERS = [
   { value: 30, decimals: 0, label: 'Builds', note: 'Projects on the portfolio', ref: 6 },
   { value: 70.3, decimals: 1, label: 'Miles raced', note: 'Ironman 70.3 Boulder', ref: 3 },
