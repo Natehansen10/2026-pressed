@@ -1,15 +1,16 @@
 /* My 2026 on Vinyl. App bootstrap: cover wall, routing, sections, charts. */
-import { RECORDS, THEMES, SITE, COMING } from '../data/moments.js?v=10';
-import { shownNumbers, figureText, decimalsOf, unitWord, cardHref, pageHref, babyComing, handoff } from './figures.js?v=10';
-import { initFooterGlow, initFooterLinks } from './chrome.js?v=10';
-import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js?v=10';
-import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js?v=10';
-import { store } from './store.js?v=10';
-import { sound } from './sound.js?v=10';
-import { initTakeover } from './takeover.js?v=10';
-import { markEls } from './marks.js?v=10';
-import { narration } from './narration.js?v=10';
-import { initPlant, crate } from './plant.js?v=10';
+import { RECORDS, THEMES, SITE, COMING } from '../data/moments.js?v=11';
+import { shownNumbers, figureText, decimalsOf, unitWord, cardHref, pageHref, babyComing, handoff } from './figures.js?v=11';
+import { initFooterGlow, initFooterLinks } from './chrome.js?v=11';
+import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js?v=11';
+import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js?v=11';
+import { store } from './store.js?v=11';
+import { sound } from './sound.js?v=11';
+import { initTakeover } from './takeover.js?v=11';
+import { markEls } from './marks.js?v=11';
+import { narration } from './narration.js?v=11';
+import { watermarkHTML } from './watermarks.js?v=11';
+import { initPlant, crate } from './plant.js?v=11';
 
 const html = document.documentElement;
 const safe = (name, fn) => { try { return fn(); } catch (e) { console.error('[' + name + ']', e); } };
@@ -285,6 +286,8 @@ function buildNumbers() {
       n.source ? h('p', { class: 'nc-src' }, h('span', { class: 'sr-only', text: '. Source: ' }), n.source) : h('p', { class: 'nc-src', 'aria-hidden': 'true', text: '\u00a0' }),
       h('span', { class: 'nc-more' }, h('span', { text: 'See more' })));
     a.lastChild.insertAdjacentHTML('beforeend', ARROW);
+    const wm = n.mark && watermarkHTML(n.mark);
+    if (wm) { a.classList.add('has-wm', 'wm-' + n.mark); a.insertAdjacentHTML('afterbegin', `<span class="nc-wm" aria-hidden="true">${wm}</span>`); }
     a.addEventListener('click', e => {
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       if (href !== pageHref(n)) return;
@@ -339,6 +342,13 @@ function buildNumbers() {
   const fit = () => $$('.nc-fig', track).forEach(f => { f.style.fontSize = ''; const k = f.clientWidth / f.scrollWidth; if (k < 1) f.style.fontSize = (parseFloat(getComputedStyle(f).fontSize) * k * 0.97).toFixed(1) + 'px'; });
   fit(); document.fonts?.ready.then(fit); addEventListener('resize', () => requestAnimationFrame(fit));
   update();
+  // watermarks arrive once, the first time their card is mostly on screen (CSS holds the start pose only under .wm-pre)
+  const marked = links.filter(a => a.classList.contains('has-wm'));
+  if (marked.length && !reduced() && 'IntersectionObserver' in window) {
+    marked.forEach(a => a.classList.add('wm-pre'));
+    const wio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; wio.unobserve(e.target); const t = e.target; requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('wm-in'))); }), { threshold: 0.55 });
+    marked.forEach(a => wio.observe(a));
+  }
   // count-up: a visual layer only, for cards that come into view later. The real value is in the DOM.
   if (reduced() || !('IntersectionObserver' in window)) return;
   const seen = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0; };

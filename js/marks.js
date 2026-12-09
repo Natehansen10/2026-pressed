@@ -1,8 +1,8 @@
 /* "Featuring" marks: one-color logos painted in the record's color with a CSS mask.
    Never used on sleeves. Falls back to the name in label type when there is no file
    or when third-party marks are switched off in data/moments.js. */
-import { SHOW_THIRD_PARTY_MARKS } from '../data/moments.js?v=10';
-import { h } from './util.js?v=10';
+import { SHOW_THIRD_PARTY_MARKS } from '../data/moments.js?v=11';
+import { h } from './util.js?v=11';
 
 // optical sizing: wide wordmarks sit a little shorter, square marks a little taller (22 to 28px at size 1)
 const heightFor = ratio => Math.round(26 * Math.min(1.08, Math.max(0.85, Math.pow(2 / (ratio || 2), 0.2))));

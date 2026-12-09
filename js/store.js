@@ -7,7 +7,7 @@
   API: getSpins(), addSpin(id), listPressings({limit, before}), getPressing(id),
        addPressing({title, month, theme, sleeve}), flagPressing(id), retryPending(localId), pending()
 */
-import { storage, getJSON, setJSON } from './util.js?v=10';
+import { storage, getJSON, setJSON } from './util.js?v=11';
 
 const RECORD_IDS = ['bracket', 'sold', 'boulder', 'ey', 'mayflower', 'thirty', 'montana'];
 const cfg = window.YIR_CONFIG || {};

@@ -22,6 +22,8 @@
     highlights  optional small figures on the number's page: [{ value: '113', label: 'in public repos' }]
     related     record ids from data/moments.js that this number goes with:
                 bracket, sold, boulder, ey, mayflower, thirty, montana
+    mark        optional. A faint drawing behind the card's figure, in the card's color.
+                Drawn in js/watermarks.js. Available: 'heart'.
     href        optional. Send the card somewhere else instead of the number's page,
                 e.g. 'listening.html' (only used once data/listening.js has something in it).
 
@@ -34,7 +36,7 @@ export const SHOW_BABY = true;
 export const NUMBERS = [
   {
     id: 'heart', value: 1, unit: '', label: 'New heart for my dad',
-    source: '', asOf: '2026', theme: 'coral',
+    source: '', asOf: '2026', theme: 'coral', mark: 'heart',
     story: ["My dad had a heart transplant this year. Of everything on this page, it is the number that matters most to me."],
     series: null, highlights: [], related: [],
   },

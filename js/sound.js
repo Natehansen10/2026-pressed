@@ -1,5 +1,5 @@
 /* Opt-in sound. Synthesized with WebAudio: vinyl crackle loop + soft needle-drop thump. No audio files, never autoplays. */
-import { storage } from './util.js?v=10';
+import { storage } from './util.js?v=11';
 
 const KEY = 'yir.sound';
 let enabled = storage.get(KEY) === 'on';
