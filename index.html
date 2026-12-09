@@ -27,14 +27,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Barlow+Condensed:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/main.css?v=5">
+<link rel="stylesheet" href="css/main.css?v=6">
 <script>
   // Boot guard: decide the intro, and never leave a blank page if the app fails.
   (function () {
     var d = document.documentElement;
     d.classList.remove('no-js'); d.classList.add('js');
     var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!rm && !/^#\//.test(location.hash) && (window.scrollY || 0) < 4) d.classList.add('intro');
+    if (!rm && !location.hash && (window.scrollY || 0) < 4) d.classList.add('intro');
     function fail() {
       if (window.__yirReady || d.classList.contains('js-failed')) return;
       d.classList.add('js-failed'); d.classList.remove('intro');
@@ -47,8 +47,8 @@
     setTimeout(function () { if (!window.__yirReady) fail(); }, 6000);
   })();
 </script>
-<script src="config.js?v=5"></script>
-<script type="module" src="js/app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script type="module" src="js/app.js?v=6"></script>
 <script nomodule>window.__yirFail && window.__yirFail();</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"My 2026 on Vinyl","author":{"@type":"Person","name":"Nate Hansen","url":"https://nate-hansen-portfolio.vercel.app/"},"about":"Nate Hansen's 2026 year in review: seven moments, each one a record you can play"}</script>
 </head>
@@ -111,11 +111,18 @@
   </section>
 
   <section class="section numbers" id="numbers" aria-labelledby="num-title">
-    <header class="sec-head">
-      <p class="eyebrow">2026</p>
-      <h2 class="serif sec-title reveal" id="num-title">By the numbers</h2>
+    <header class="sec-head nums-head">
+      <div>
+        <p class="eyebrow">2026</p>
+        <h2 class="serif sec-title reveal" id="num-title">By the numbers</h2>
+      </div>
+      <div class="nums-ctl" id="numsCtl" hidden>
+        <p class="nums-pos" id="numsPos" aria-hidden="true"></p>
+        <button class="nums-arrow" id="numsPrev" type="button" aria-label="Previous numbers" aria-controls="numsTrack"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H4M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="nums-arrow" id="numsNext" type="button" aria-label="Next numbers" aria-controls="numsTrack"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
     </header>
-    <dl class="num-strip" id="numStrip"></dl>
+    <ul class="nums-track" id="numsTrack" tabindex="0" aria-label="Numbers from my 2026. Each one opens its own page. Arrow keys scroll the row."></ul>
   </section>
 
   <section class="section charts" id="charts" aria-labelledby="ch-title">
@@ -248,7 +255,7 @@
       </div>
       <div class="v-rule" aria-hidden="true"></div>
       <nav class="links" aria-label="Footer">
-        <div><h3>This site</h3><a href="#tracklist" data-scroll="tracklist">The seven moments</a><a href="#charts" data-scroll="charts">Most played</a><a href="#crate" data-scroll="crate">Visitor records</a></div>
+        <div><h3>This site</h3><a href="#tracklist" data-scroll="tracklist">The seven moments</a><a href="#numbers" data-scroll="numbers" data-numbers-link>By the numbers</a><a href="#charts" data-scroll="charts">Most played</a><a href="#crate" data-scroll="crate">Visitor records</a></div>
         <div><h3>Elsewhere</h3><a href="https://nate-hansen-portfolio.vercel.app/" target="_blank" rel="noopener">Portfolio<span class="sr-only"> (opens in a new tab)</span></a><a href="#plant" data-scroll="plant">Make yours</a><a href="#top" data-scroll="top">Back to top</a></div>
       </nav>
     </div>
