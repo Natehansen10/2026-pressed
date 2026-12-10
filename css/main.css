@@ -886,13 +886,17 @@ html.rm-force *, html.rm-force *::before, html.rm-force *::after { transition-du
 .nums-head { max-width: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
 .nums-head > div:first-child { max-width: 720px; }
 .nums-ctl { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
-.nums-pos { min-width: 4.4em; margin-right: 6px; text-align: right; font: 500 15px/1 var(--font-display); letter-spacing: .08em; font-variant-numeric: tabular-nums; color: var(--fg-60); }
+.nums-pos { min-width: 5.6em; margin-right: 6px; text-align: right; font: 500 15px/1 var(--font-display); letter-spacing: .08em; font-variant-numeric: tabular-nums; color: var(--fg-60); }
 .nums-arrow { width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 1px solid var(--fg-20); border-radius: 50%; background: transparent; color: var(--foreground); cursor: pointer; transition: background-color var(--dur-base) var(--ease-hover), opacity var(--dur-base) var(--ease-hover); }
 .nums-arrow svg { width: 18px; height: 18px; }
 .nums-arrow:hover:not(:disabled) { background: var(--fg-5); }
 .nums-arrow:disabled { opacity: .3; cursor: default; }
 .nums-track { display: flex; gap: var(--gap); margin: 0 calc(-1 * var(--edge)); padding: 6px var(--edge) 10px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scroll-behavior: smooth; }
 .nums-track:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 8px; }
+/* cards already scrolled past step back so the next unread card leads; they come back on hover or focus */
+.nc-li { transition: opacity .45s var(--ease-hover); }
+.nc-li.is-past { opacity: .28; }
+.nc-li.is-past:hover, .nc-li.is-past:focus-within { opacity: 1; }
 .nc-li { flex: 0 0 calc((100vw - 2 * var(--edge) - (var(--per) - 1) * var(--gap)) / var(--per)); display: flex; scroll-snap-align: start; }
 .nc { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: clamp(300px, 27vw, 380px); padding: 20px 22px 18px; border: 1px solid color-mix(in srgb, var(--c-dark) 12%, transparent); border-radius: var(--r-base); background: color-mix(in srgb, var(--c-light) 50%, var(--paper)); color: var(--ink); text-decoration: none; container-type: inline-size; transition: background-color .5s var(--ease-hover), border-color .5s var(--ease-hover); }
 .nc:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: var(--r-base); }

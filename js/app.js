@@ -1,16 +1,16 @@
 /* My 2026 on Vinyl. App bootstrap: cover wall, routing, sections, charts. */
-import { RECORDS, THEMES, SITE, COMING } from '../data/moments.js?v=13';
-import { shownNumbers, figureText, decimalsOf, unitWord, cardHref, pageHref, babyComing, handoff } from './figures.js?v=13';
-import { initFooterGlow, initFooterLinks } from './chrome.js?v=13';
-import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js?v=13';
-import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js?v=13';
-import { store } from './store.js?v=13';
-import { sound } from './sound.js?v=13';
-import { initTakeover } from './takeover.js?v=13';
-import { markEls } from './marks.js?v=13';
-import { narration } from './narration.js?v=13';
-import { watermarkHTML } from './watermarks.js?v=13';
-import { initPlant, crate } from './plant.js?v=13';
+import { RECORDS, THEMES, SITE, COMING } from '../data/moments.js?v=14';
+import { shownNumbers, figureText, decimalsOf, unitWord, cardHref, pageHref, babyComing, handoff } from './figures.js?v=14';
+import { initFooterGlow, initFooterLinks } from './chrome.js?v=14';
+import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js?v=14';
+import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js?v=14';
+import { store } from './store.js?v=14';
+import { sound } from './sound.js?v=14';
+import { initTakeover } from './takeover.js?v=14';
+import { markEls } from './marks.js?v=14';
+import { narration } from './narration.js?v=14';
+import { watermarkHTML } from './watermarks.js?v=14';
+import { initPlant, crate } from './plant.js?v=14';
 
 const html = document.documentElement;
 const safe = (name, fn) => { try { return fn(); } catch (e) { console.error('[' + name + ']', e); } };
@@ -311,10 +311,20 @@ function buildNumbers() {
     queued = false;
     const max = track.scrollWidth - track.clientWidth, over = max > 2;
     ctl.hidden = !over; sec.classList.toggle('is-scroller', over);
-    if (!over) return;
+    if (!over) { links.forEach(a => a.parentNode.classList.remove('is-past')); return; }
     const sl = track.scrollLeft, atEnd = sl >= max - 2;
     prev.disabled = sl <= 2; next.disabled = atEnd;
-    pos.textContent = `${atEnd ? total : Math.min(total, Math.round(sl / step()) + 1)} / ${total}`;
+    // cards already scrolled past the left edge of the text column fade back, so the eye lands on the
+    // first unread card; the position shows which cards are fully in view ("4–6 / 11")
+    const tr = track.getBoundingClientRect(), start = tr.left + pad(), end = tr.right - pad();
+    let first = 0, last = 0;
+    links.forEach((a, i) => {
+      const r = a.parentNode.getBoundingClientRect();
+      a.parentNode.classList.toggle('is-past', r.left + r.width * 0.5 < start);
+      if (r.left >= start - 4 && r.right <= end + 4) { if (!first) first = i + 1; last = i + 1; }
+    });
+    if (!first) first = last = Math.min(total, Math.round(sl / step()) + 1);
+    pos.textContent = first === last ? `${first} / ${total}` : `${first}\u2013${last} / ${total}`;
   };
   const q = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   track.addEventListener('scroll', update, { passive: true });
