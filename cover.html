@@ -14,7 +14,7 @@
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Barlow+Condensed:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,800&family=Barlow+Condensed:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
 <link rel="stylesheet" href="css/main.css">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); }
@@ -51,8 +51,8 @@
 <body>
 <div id="root"></div>
 <script type="module">
-  import { RECORDS } from './data/moments.js?v=14';
-  import { sleeveHTML, vinylHTML } from './js/sleeves.js?v=14';
+  import { RECORDS } from './data/moments.js?v=15';
+  import { sleeveHTML, vinylHTML } from './js/sleeves.js?v=15';
   const q = location.search;
   const root = document.getElementById('root');
   const by = id => RECORDS.find(r => r.id === id);

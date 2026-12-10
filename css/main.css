@@ -125,11 +125,11 @@ button { font: inherit; color: inherit; }
 .nav.on-dark { --foreground: var(--paper); --background: var(--accent-1000); --button-fill: var(--paper); --button-text: var(--ink); --button-hover: #f3e3d2; }
 html.tk-open .nav { --foreground: var(--t-light); --background: var(--t-dark); }
 html.tk-open .nav-actions { opacity: 0; visibility: hidden; transition: opacity var(--dur-fast) var(--ease-fade), visibility 0s linear var(--dur-fast); }
-.wordmark { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; min-height: 44px; text-decoration: none; color: var(--foreground); font: 800 15px/1 var(--font-wide); font-stretch: 125%; letter-spacing: .16em; text-transform: uppercase; transition: color var(--dur-slow) var(--ease-hover); }
+.wordmark { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; min-height: 44px; text-decoration: none; color: var(--foreground); font: 800 18px/1 var(--font-wide); font-stretch: 100%; letter-spacing: .1em; text-transform: uppercase; transition: color var(--dur-slow) var(--ease-hover); }
 .wordmark:hover { color: var(--accent); }
 .nav.on-dark .wordmark:hover, html.tk-open .wordmark:hover { color: var(--t-400); }
 .wm-rule { width: 18px; height: 1px; background: currentColor; opacity: .5; }
-.wm-year { font-weight: 800; letter-spacing: .12em; opacity: .7; }
+.wm-year { font-weight: 800; letter-spacing: .08em; opacity: .7; }
 .nav-actions { display: flex; gap: 8px; transition: opacity var(--dur-base) var(--ease-fade); }
 .nav .btn-outline { background: color-mix(in srgb, var(--background) 8%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .btn-sound .wave, .btn-sound[aria-pressed="false"] .wave { display: none; }
@@ -138,7 +138,7 @@ html.tk-open .nav-actions { opacity: 0; visibility: hidden; transition: opacity 
 .btn-press { background: var(--button-fill); }
 @media (max-width: 520px) {
   :root { --h-nav: 64px; --btn-h: 46px; }
-  .wordmark { font-size: 11.5px; letter-spacing: .12em; gap: 8px; }
+  .wordmark { font-size: 14px; letter-spacing: .08em; gap: 8px; }
   .wm-rule { width: 10px; }
   .nav .btn { padding: 0 14px; font-size: 14px; height: 44px; }
   .btn-sound .lbl-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -146,7 +146,7 @@ html.tk-open .nav-actions { opacity: 0; visibility: hidden; transition: opacity 
 }
 @media (max-width: 420px) { .wm-rule { display: none; } }
 @media (max-width: 400px) { .wm-year { display: none; } }
-@media (max-width: 350px) { .nav .btn-press { padding: 0 12px; } .wordmark { font-size: 11px; } }
+@media (max-width: 350px) { .nav .btn-press { padding: 0 12px; } .wordmark { font-size: 13px; } }
 
 /* ---------------- hero cover wall ---------------- */
 .hero-section {
