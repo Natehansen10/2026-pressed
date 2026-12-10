@@ -200,8 +200,8 @@ const MARKS = {
 
 let n = 0;
 /* SVG markup for a mark, or '' if the name is unknown. Ids are unique per call so several cards can share a mark. */
-export function watermarkHTML(name) {
+export function watermarkHTML(name, attrs = '') {
   const f = MARKS[name];
-  return f ? f('wm' + ++n) : '';
+  return f ? f('wm' + ++n).replace('<svg ', `<svg class="wm-box" ${attrs} `) : '';
 }
 export const WATERMARKS = Object.keys(MARKS);

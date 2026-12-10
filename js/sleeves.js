@@ -3,10 +3,10 @@
   Shared label system: catalog number + side/track in Barlow Condensed along the foot,
   the label mark (a small record) beside it, paper grain + ring wear added in CSS (.sleeve).
 */
-import { THEMES, RECORDS } from '../data/moments.js?v=15';
+import { THEMES, RECORDS } from '../data/moments.js?v=16';
 /* "No. 3 of 7": position in the collection (display only) */
 const recNo = rec => Math.max(1, RECORDS.findIndex(r => r.id === rec.id) + 1);
-import { esc } from './util.js?v=15';
+import { esc } from './util.js?v=16';
 
 let uidN = 0;
 const U = () => 's' + (++uidN);
@@ -334,7 +334,8 @@ export function numberFigureSize(fig, maxW = 352, max = 250) {
   const em = [...String(fig)].reduce((a, ch) => a + GLYPH(ch), 0) || 1;
   return Math.round(Math.min(max, maxW / em));
 }
-/* n: { figure, unit, label, source, theme }, i: position (1-based) */
+/* n: { figure, unit, label, source, theme, art }, i: position (1-based).
+   art: optional SVG markup (a drawing from js/watermarks.js) placed behind the figure. */
 export function numberSVG(n, i = 1) {
   const c = numberCoverColors(n.theme);
   const fs = numberFigureSize(n.figure);
@@ -344,6 +345,7 @@ export function numberSVG(n, i = 1) {
   return SVG(`<rect width="400" height="400" fill="${c.bg}"/>
   <rect x="24" y="24" width="352" height="3" fill="${c.acc}"/>
   <g class="tc" font-size="12" fill="${c.ink}" letter-spacing="2.2"><text x="24" y="52">BY THE NUMBERS</text><text x="376" y="52" text-anchor="end" opacity=".75">FIG. ${fig}</text></g>
+  ${n.art || ''}
   <text class="ts num-fig" x="18" y="${Math.round(286 - (250 - fs) * 0.18)}" font-size="${fs}" fill="${c.ink}" letter-spacing="-2">${esc(n.figure)}</text>
   ${n.unit ? `<text class="ts" x="376" y="112" font-size="34" text-anchor="end" fill="${c.acc}" font-style="italic">${esc(n.unit)}</text>` : ''}
   <text class="tc num-lbl" x="24" y="328" font-size="16" fill="${c.ink}" letter-spacing="2.2">${esc(label)}</text>

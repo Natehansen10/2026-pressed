@@ -1,10 +1,11 @@
 /* number.html?n=<id>: one number, laid out like an Acquired episode page.
    Left: a cover for the number (sticky). Right: the story, a chart, highlights, the records it goes with. */
-import { RECORDS, THEMES } from '../data/moments.js?v=15';
-import { $, $$, h, esc, reduced, applyTheme } from './util.js?v=15';
-import { sleeveHTML, numberSleeveHTML } from './sleeves.js?v=15';
-import { shownNumbers, findNumber, figureText, unitWord, sentence, pageHref, handoff } from './figures.js?v=15';
-import { initFooterGlow, initFooterLinks } from './chrome.js?v=15';
+import { RECORDS, THEMES } from '../data/moments.js?v=16';
+import { $, $$, h, esc, reduced, applyTheme } from './util.js?v=16';
+import { sleeveHTML, numberSleeveHTML, numberCoverColors } from './sleeves.js?v=16';
+import { watermarkHTML } from './watermarks.js?v=16';
+import { shownNumbers, findNumber, figureText, unitWord, sentence, pageHref, handoff } from './figures.js?v=16';
+import { initFooterGlow, initFooterLinks } from './chrome.js?v=16';
 
 const html = document.documentElement;
 const main = $('#np-main');
@@ -106,6 +107,16 @@ function renderMissing() {
     h('a', { class: 'btn btn-big', href: 'index.html#numbers' }, h('span', { text: 'Back to the year' }))));
 }
 
+/* the number's photo, if it has one. A photo that fails to load takes its frame with it. */
+function photoBlock(n) {
+  if (!n.photo) return null;
+  const img = h('img', { src: n.photo, alt: n.photoAlt || '', loading: 'lazy', decoding: 'async' });
+  const fig = h('figure', { class: 'np-photo' }, h('div', { class: 'np-photo-frame' }, img), n.photoCaption ? h('figcaption', { text: n.photoCaption }) : null);
+  img.addEventListener('error', () => fig.remove());
+  if (!reduced()) { fig.classList.add('is-pre'); const show = () => requestAnimationFrame(() => fig.classList.remove('is-pre')); img.complete && img.naturalWidth ? show() : img.addEventListener('load', show); }
+  return fig;
+}
+
 function render() {
   const t = THEMES[n.theme], idx = list.indexOf(n), fig = figureText(n);
   applyTheme(html, t);
@@ -116,7 +127,19 @@ function render() {
 
   // left: cover + details
   const cover = h('div', { class: 'np-cover', style: 'view-transition-name: num-hero' });
-  cover.innerHTML = numberSleeveHTML({ figure: fig, unit: n.unit, label: n.label, source: n.source, theme: n.theme }, idx + 1);
+  // the cover's art is the number's own drawing, larger and stronger than on the card
+  const cc = numberCoverColors(n.theme);
+  const art = n.mark ? watermarkHTML(n.mark, `x="132" y="64" width="276" height="276" style="color:${cc.acc};--wm-cut:${cc.bg};opacity:${cc.light ? .38 : .5}"`) : '';
+  cover.innerHTML = numberSleeveHTML({ figure: fig, unit: n.unit, label: n.label, source: n.source, theme: n.theme, art }, idx + 1);
+  // it arrives with the page, and plays again on hover or tap
+  if (art && !reduced()) {
+    const play = () => { cover.classList.remove('wm-pre', 'wm-in'); void cover.offsetWidth; cover.classList.add('wm-pre'); requestAnimationFrame(() => requestAnimationFrame(() => cover.classList.add('wm-in'))); };
+    play();
+    let last = 0;
+    const again = () => { const now = performance.now(); if (now - last > 3200) { last = now; play(); } };
+    cover.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') again(); });
+    cover.addEventListener('click', again);
+  }
   const meta = [['Unit', n.unit ? cap(unitWord({ ...n, value: 2 })) : ''], ['Source', n.source], ['As of', n.asOf]].filter(([, v]) => v);
   const side = h('aside', { class: 'np-side', 'aria-label': 'About this number' },
     cover,
@@ -133,6 +156,7 @@ function render() {
   const body = h('div', { class: 'np-body' },
     h('p', { class: 'np-lede' }, h('span', { class: 'np-lede-fig tnum', text: fig + (n.unit ? ' ' + unitWord(n) : '') }), ' ', say.slice((fig + (n.unit ? ' ' + unitWord(n) : '')).length).trim() + '.'),
     story.length ? h('div', { class: 'np-story' }, ...story.map(p => h('p', { text: p }))) : null,
+    photoBlock(n),
     n.series ? chartBlock(n.series) : null,
     highs.length ? h('section', { class: 'np-highs-wrap', 'aria-labelledby': 'np-highs-h' },
       h('h2', { class: 'np-h', id: 'np-highs-h', text: 'Highlights' }),
