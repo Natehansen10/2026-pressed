@@ -2,12 +2,12 @@
   Record takeover: camera zoom on the wall, sleeve FLIP into the stage, vinyl slides out,
   liner notes wipe in. Also runs "Play the year" as auto-advancing story slides.
 */
-import { RECORDS, THEMES, SITE } from '../data/moments.js?v=17';
-import { $, $$, h, esc, reduced, applyTheme, clearTheme, daysUntil, fmt } from './util.js?v=17';
-import { sleeveHTML, vinylHTML } from './sleeves.js?v=17';
-import { sound } from './sound.js?v=17';
-import { markEls } from './marks.js?v=17';
-import { narration } from './narration.js?v=17';
+import { RECORDS, THEMES, SITE } from '../data/moments.js?v=18';
+import { $, $$, h, esc, reduced, applyTheme, clearTheme, daysUntil, fmt } from './util.js?v=18';
+import { sleeveHTML, vinylHTML } from './sleeves.js?v=18';
+import { sound } from './sound.js?v=18';
+import { markEls } from './marks.js?v=18';
+import { narration } from './narration.js?v=18';
 
 const END_THEME = { light: '#f3e7dc', dark: '#24100b', a400: '#e9b68f', a500: '#b4593b', a600: '#7a2a1a', cover: '#24100b' };
 const ICON = {
@@ -59,6 +59,7 @@ export function initTakeover(opts) {
   <div class="tk-stage">
     <div class="tk-vinyl"></div>
     <div class="tk-sleeve"></div>
+    <figure class="tk-photo"></figure>
     ${TONEARM}
     <button class="tap-zone prev" type="button" data-act="prev" tabindex="-1" aria-hidden="true"></button>
     <button class="tap-zone next" type="button" data-act="next" tabindex="-1" aria-hidden="true"></button>
@@ -74,7 +75,6 @@ export function initTakeover(opts) {
       <button class="tk-read-btn" type="button" data-act="read" aria-expanded="false" aria-controls="tkScript">${ICON.text}<span>Read along</span></button>
       <div class="tk-script" id="tkScript" role="region" aria-label="Transcript" tabindex="0" hidden><p></p></div>
     </div>
-    <figure class="tk-photo" style="--i:7"></figure>
   </div>
   <div class="tk-ctrl">
     ${VOICE_BAR}
@@ -171,7 +171,7 @@ function fill(rec) {
   const nx = RECORDS[i + 1];
   setVoice(rec.audio, rec.title, nx && nx.audio);
   els.photo.replaceChildren();
-  if (rec.photo) els.photo.append(h('img', { src: rec.photo, alt: `Photo for ${rec.title}`, loading: 'lazy' }));
+  if (rec.photo) els.photo.append(h('img', { src: rec.photo, alt: rec.photoAlt || `Photo for ${rec.title}`, loading: 'lazy' }));
   els.sleeve.innerHTML = sleeveHTML(rec, { label: true });
   els.vinyl.innerHTML = vinylHTML(rec);
   els.progress.forEach((li, k) => { li.className = k < i ? 'is-done' : k === i ? 'is-cur' : ''; li.style.removeProperty('--p'); });

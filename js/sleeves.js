@@ -3,10 +3,10 @@
   Shared label system: catalog number + side/track in Barlow Condensed along the foot,
   the label mark (a small record) beside it, paper grain + ring wear added in CSS (.sleeve).
 */
-import { THEMES, RECORDS } from '../data/moments.js?v=17';
+import { THEMES, RECORDS } from '../data/moments.js?v=18';
 /* "No. 3 of 7": position in the collection (display only) */
 const recNo = rec => Math.max(1, RECORDS.findIndex(r => r.id === rec.id) + 1);
-import { esc } from './util.js?v=17';
+import { esc } from './util.js?v=18';
 
 let uidN = 0;
 const U = () => 's' + (++uidN);
@@ -23,11 +23,13 @@ const foot = (rec, c, bg, y = 380, opacity = 1) => `<g class="tc" font-size="11"
   ${mark(31, y - 4, c, bg)}<text x="44" y="${y}" letter-spacing="1.3">${rec.cat}</text>
   <text x="376" y="${y}" text-anchor="end" letter-spacing="1.3">NO. ${recNo(rec)} OF ${RECORDS.length}</text></g>`;
 
+// a light cover (paper) takes the photo more faintly so the type on it stays readable
+const isLightHex = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return false; const v = parseInt(m[1], 16); return (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) > 150; };
 function photoLayer(rec, t) {
   if (!rec.photo) return '';
-  const id = U();
+  const id = U(), light = isLightHex(t.cover);
   return `<filter id="${id}"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.1"/><feFuncG type="linear" slope="1.1"/><feFuncB type="linear" slope="1.1"/></feComponentTransfer></filter>
-  <image href="${esc(rec.photo)}" x="0" y="0" width="400" height="400" preserveAspectRatio="xMidYMid slice" filter="url(#${id})" opacity=".55"/>
+  <image href="${esc(rec.photo)}" x="0" y="0" width="400" height="400" preserveAspectRatio="xMidYMid slice" filter="url(#${id})" opacity="${light ? .26 : .55}"/>
   <rect width="400" height="400" fill="${t.cover}" opacity=".55" style="mix-blend-mode:multiply"/>`;
 }
 

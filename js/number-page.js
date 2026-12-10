@@ -1,11 +1,11 @@
 /* number.html?n=<id>: one number, laid out like an Acquired episode page.
    Left: a cover for the number (sticky). Right: the story, a chart, highlights, the records it goes with. */
-import { RECORDS, THEMES } from '../data/moments.js?v=17';
-import { $, $$, h, esc, reduced, applyTheme } from './util.js?v=17';
-import { sleeveHTML, numberSleeveHTML, numberCoverColors } from './sleeves.js?v=17';
-import { watermarkHTML } from './watermarks.js?v=17';
-import { shownNumbers, findNumber, figureText, unitWord, sentence, pageHref, handoff } from './figures.js?v=17';
-import { initFooterGlow, initFooterLinks } from './chrome.js?v=17';
+import { RECORDS, THEMES } from '../data/moments.js?v=18';
+import { $, $$, h, esc, reduced, applyTheme } from './util.js?v=18';
+import { sleeveHTML, numberSleeveHTML, numberCoverColors } from './sleeves.js?v=18';
+import { watermarkHTML } from './watermarks.js?v=18';
+import { shownNumbers, findNumber, figureText, unitWord, sentence, pageHref, handoff } from './figures.js?v=18';
+import { initFooterGlow, initFooterLinks } from './chrome.js?v=18';
 
 const html = document.documentElement;
 const main = $('#np-main');

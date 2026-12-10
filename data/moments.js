@@ -16,6 +16,7 @@
      (relative path, no leading slash, so it works on GitHub Pages).
   3. The cover prints the photo as a duotone in the record's color under the type,
      and the record takeover shows it as a print beside the notes.
+  photoAlt says what is in the photo, for screen readers.
   Leave photo: '' to keep the pure typographic cover.
 
   MARKS (the small "Featuring" logos under the numbers, and in the "Seven moments" rows)
@@ -101,7 +102,7 @@ export const RECORDS = [
     marks: [ { name: 'Lyds Skin Bar', src: 'assets/logos/lyds.png', href: 'https://lydsskinbar.com', ratio: 3.5 } ],
     script: "In May, my wife Lydia and I sold Lyds Skin Bar. We started it in 2022, just two months after we got married, and we built it from nothing. By the time we sold it, it had a five star rating with 230 Google reviews. Selling it was exciting, but my favorite part was always seeing our work make other people's lives better.",
     audio: '',
-    photo: '',
+    photo: 'assets/records/sold.jpg', photoAlt: 'Lydia and me by the Lyds Skin Bar sign',
     alt: 'Cover for Sold, May 2026: a cream rubber stamp reading SOLD and a small price tag noting 5.0 stars across 230 reviews, for Lyds Skin Bar.',
   },
   {
@@ -114,7 +115,7 @@ export const RECORDS = [
     marks: [ { name: 'IRONMAN 70.3', src: 'assets/logos/ironman.svg', href: '', ratio: 4.012, thirdParty: true, tag: '70.3' } ],
     script: "In June I finished the Ironman 70.3 in Boulder. That's a 1.2 mile swim, 56 miles on the bike, and a half marathon. Basketball was my creative outlet for most of my life, and when that ended I didn't really have anything like it. This was the first finish line I'd crossed since then, and it meant a lot.",
     audio: '',
-    photo: '',
+    photo: 'assets/records/boulder.jpg', photoAlt: 'Crossing the finish line at Ironman 70.3 Boulder',
     alt: 'Cover for 70.3, June 2026: three bars drawn to scale for a 1.2 mile swim, 56 mile bike and 13.1 mile run at Ironman 70.3 Boulder.',
   },
   {
@@ -127,7 +128,7 @@ export const RECORDS = [
     marks: [ { name: 'EY', src: 'assets/logos/ey.svg', href: '', ratio: 0.99, thirdParty: true } ],
     script: "This summer I was an assurance intern at EY in Salt Lake City. It turned into the job I'll have after graduation. I start full time with EY in Los Angeles once I finish my master's in April.",
     audio: '',
-    photo: '',
+    photo: 'assets/records/ey.jpg', photoAlt: 'My team at the EY office',
     alt: 'Cover for Summer at EY, June to August 2026: ledger paper with ruled lines and red audit tick marks beside June, July and August.',
   },
   {

@@ -2,7 +2,7 @@
   Visitor sleeves, drawn on canvas so the live preview, the crate and the 1080px PNG
   come from one renderer. Four layouts on the house grid (400 units, scaled).
 */
-import { THEMES } from '../data/moments.js?v=17';
+import { THEMES } from '../data/moments.js?v=18';
 
 export const SLEEVES = [
   { id: 'bulletin', name: 'Bulletin' },
