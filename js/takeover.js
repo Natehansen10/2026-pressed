@@ -2,13 +2,13 @@
   Record takeover: camera zoom on the wall, sleeve FLIP into the stage, vinyl slides out,
   liner notes wipe in. Also runs "Play the year" as auto-advancing story slides.
 */
-import { RECORDS, THEMES, SITE } from '../data/moments.js?v=19';
-import { $, $$, h, esc, reduced, applyTheme, clearTheme, daysUntil, fmt } from './util.js?v=19';
-import { openLightbox } from './lightbox.js?v=19';
-import { sleeveHTML, vinylHTML } from './sleeves.js?v=19';
-import { sound } from './sound.js?v=19';
-import { markEls } from './marks.js?v=19';
-import { narration } from './narration.js?v=19';
+import { RECORDS, THEMES, SITE } from '../data/moments.js?v=20';
+import { $, $$, h, esc, reduced, applyTheme, clearTheme, daysUntil, fmt } from './util.js?v=20';
+import { openLightbox } from './lightbox.js?v=20';
+import { sleeveHTML, vinylHTML } from './sleeves.js?v=20';
+import { sound } from './sound.js?v=20';
+import { markEls } from './marks.js?v=20';
+import { narration } from './narration.js?v=20';
 
 const END_THEME = { light: '#f3e7dc', dark: '#24100b', a400: '#e9b68f', a500: '#b4593b', a600: '#7a2a1a', cover: '#24100b' };
 const ICON = {
@@ -62,6 +62,7 @@ export function initTakeover(opts) {
     <div class="tk-sleeve"></div>
     <figure class="tk-photo"></figure>
     ${TONEARM}
+    <button class="tk-drop" type="button" data-act="play" tabindex="-1" aria-hidden="true"><i></i>${ICON.play}</button>
     <button class="tap-zone prev" type="button" data-act="prev" tabindex="-1" aria-hidden="true"></button>
     <button class="tap-zone next" type="button" data-act="next" tabindex="-1" aria-hidden="true"></button>
   </div>
@@ -120,6 +121,7 @@ export function initTakeover(opts) {
     pauseBtn: $('[data-act="story-pause"]', root), soundBtn: $('[data-act="sound"]', root), endTitle: $('#tkEndTitle', root),
     feat: $('.tk-feat', root), marks: $('.tk-marks', root), read: $('.tk-read', root), readBtn: $('.tk-read-btn', root), script: $('.tk-script', root),
     voices: $$('[data-voice]', root), intro: $('.tk-intro', root), introTitle: $('#tkIntroTitle', root), introPlay: $('.tk-intro [data-act="play"]', root),
+    drop: $('.tk-drop', root),
   };
 
   root.addEventListener('click', e => {
@@ -209,6 +211,7 @@ function reflect(on, count) {
   state.playing = on;
   root.classList.toggle('is-playing', on);
   [els.play, els.introPlay].forEach(b => { b.setAttribute('aria-pressed', String(on)); b.innerHTML = (on ? ICON.pause : ICON.play) + `<span>${on ? 'Pause' : 'Play'}</span>`; });
+  els.drop.innerHTML = '<i></i>' + (on ? ICON.pause : ICON.play);
   if (on) { sound.duck(voice); sound.needleDown(); if (count && state.id) api.onPlay?.(state.id); }
   else sound.needleUp();
   // with a voice the story button mirrors the narration; the visitor's own pause choice (userPaused) is untouched

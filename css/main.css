@@ -627,6 +627,16 @@ html:not(.js) .reveal, html.js-failed .reveal { opacity: 1; -webkit-mask: none; 
 .takeover.is-out .tonearm { opacity: 1; }
 .takeover.is-playing .tonearm { transform: rotate(0deg); }
 .tk-stage .tap-zone { display: none; }
+/* play button on the visible half of the record: a soft ring pulses while paused; it steps aside while playing */
+.tk-drop { position: absolute; z-index: 5; left: calc(var(--stage-s) * 1.215); top: 50%; width: clamp(44px, calc(var(--stage-s) * .15), 64px); aspect-ratio: 1; margin: 0; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer; color: var(--t-dark); background: var(--t-light); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .6), 0 1px 2px rgba(0, 0, 0, .3); transform: translate(-50%, -50%) scale(.85); opacity: 0; pointer-events: none; transition: opacity var(--dur-long) var(--ease-fade), transform var(--dur-long) var(--ease-fade); -webkit-tap-highlight-color: transparent; }
+.tk-drop svg { width: 42%; height: 42%; position: relative; }
+.tk-drop svg path[d^="M4.5"] { transform: translateX(6%); }
+.tk-drop i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--t-light); opacity: 0; pointer-events: none; }
+.takeover.is-ready:not(.is-playing) .tk-drop { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+.takeover.is-ready:not(.is-playing) .tk-drop i { animation: dropPulse 2.6s var(--ease-fade) 1s infinite; }
+.takeover.is-ready:not(.is-playing) .tk-drop:hover { transform: translate(-50%, -50%) scale(1.06); }
+@media (hover: hover) { .takeover.is-ready.is-playing .tk-stage:hover .tk-drop { opacity: .9; pointer-events: auto; transform: translate(-50%, -50%) scale(.92); } }
+@keyframes dropPulse { 0% { opacity: .55; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.7); } }
 .tk-end { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; text-align: center; padding: 96px 24px calc(env(safe-area-inset-bottom) + 32px); background: var(--t-dark); opacity: 0; visibility: hidden; transition: opacity var(--dur-long) var(--ease-fade), visibility 0s linear var(--dur-long); overflow-y: auto; }
 .takeover.is-end .tk-end { opacity: 1; visibility: visible; transition: opacity var(--dur-long) var(--ease-fade); }
 .tk-end-inner { max-width: 640px; display: grid; justify-items: center; gap: 18px; }
@@ -846,6 +856,7 @@ a.mark:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
   .reveal, .tk-copy > * { opacity: 1 !important; -webkit-mask-image: none !important; mask-image: none !important; }
   html.sda .tile { animation: none !important; }
   .tk-vinyl .disc { animation: none !important; }
+  .tk-drop i { animation: none !important; opacity: 0 !important; }
   .cr-skel canvas, .cr-skel .sk { animation: none !important; }
 }
 html.rm-force *, html.rm-force *::before, html.rm-force *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
