@@ -24,7 +24,7 @@
                 bracket, sold, boulder, ey, mayflower, thirty, montana
     mark        optional. A faint drawing behind the card's figure, in the card's color.
                 Drawn in js/watermarks.js. Available: heart, wave, merge, flight, rings,
-                moon, stack, sticker, stars, route, wheel, book, mic, race-done, race-next.
+                moon, stack, sticker, stars, route, wheel, swim, book, mic, race-done, race-next.
     photos      optional. Photos for the number's page, shown under the story: the first one large,
                 the rest as thumbnails that swap in. Files go in assets/numbers/.
                   photos: [{ src: 'assets/numbers/heart-1.jpg', alt: 'What is in the photo', caption: '' }]
@@ -64,14 +64,28 @@ export const NUMBERS = [
     related: ['thirty', 'mayflower'],
   },
   {
-    id: 'run', value: null, unit: 'mi', label: 'Miles run',
-    source: 'Strava', asOf: '', theme: 'sage', mark: 'route', photo: '', photoAlt: '',
-    story: [], series: null, highlights: [], related: ['boulder', 'montana'],
+    id: 'run', value: 530.7, unit: 'mi', label: 'Miles run',
+    source: 'Strava', asOf: 'Jan 1 to Dec 7', theme: 'sage', mark: 'route', photo: '', photoAlt: '',
+    story: ['530.7 miles over 115 runs, from January 1 through December 7. Training for Boulder in June, and now for Montana.'],
+    series: null,
+    highlights: [{ value: '115', label: 'runs' }, { value: '4.6', label: 'miles per run, on average' }],
+    related: ['boulder', 'montana'],
   },
   {
-    id: 'bike', value: null, unit: 'mi', label: 'Miles biked',
-    source: 'Strava', asOf: '', theme: 'sage', mark: 'wheel', photo: '', photoAlt: '',
-    story: [], series: null, highlights: [], related: ['boulder', 'montana'],
+    id: 'bike', value: 1128.9, unit: 'mi', label: 'Miles biked',
+    source: 'Strava', asOf: 'Jan 1 to Dec 7', theme: 'sage', mark: 'wheel', photo: '', photoAlt: '',
+    story: ['1,128.9 miles over 70 rides, from January 1 through December 7. Outside, on Zwift and on the Peloton.'],
+    series: null,
+    highlights: [{ value: '70', label: 'rides' }, { value: '16.1', label: 'miles per ride, on average' }],
+    related: ['boulder', 'montana'],
+  },
+  {
+    id: 'swim', value: 22, unit: 'mi', label: 'Miles swum',
+    source: 'Strava', asOf: 'Jan 1 to Dec 7', theme: 'sage', mark: 'swim', photo: '', photoAlt: '',
+    story: ['22 miles over 24 swims, from January 1 through December 7. That is 38,648 yards.'],
+    series: null,
+    highlights: [{ value: '24', label: 'swims' }, { value: '38,648', label: 'yards' }],
+    related: ['boulder', 'montana'],
   },
   {
     id: 'flights', value: 10, unit: '', label: 'Southwest flights',

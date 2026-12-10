@@ -1,12 +1,12 @@
 /* number.html?n=<id>: one number, laid out like an Acquired episode page.
    Left: a cover for the number (sticky). Right: the story, a chart, highlights, the records it goes with. */
-import { RECORDS, THEMES } from '../data/moments.js?v=20';
-import { $, $$, h, esc, reduced, applyTheme } from './util.js?v=20';
-import { sleeveHTML, numberSleeveHTML, numberCoverColors } from './sleeves.js?v=20';
-import { watermarkHTML } from './watermarks.js?v=20';
-import { openLightbox } from './lightbox.js?v=20';
-import { shownNumbers, findNumber, figureText, unitWord, sentence, pageHref, handoff } from './figures.js?v=20';
-import { initFooterGlow, initFooterLinks } from './chrome.js?v=20';
+import { RECORDS, THEMES } from '../data/moments.js?v=21';
+import { $, $$, h, esc, reduced, applyTheme } from './util.js?v=21';
+import { sleeveHTML, numberSleeveHTML, numberCoverColors } from './sleeves.js?v=21';
+import { watermarkHTML } from './watermarks.js?v=21';
+import { openLightbox } from './lightbox.js?v=21';
+import { shownNumbers, findNumber, figureText, unitWord, sentence, pageHref, handoff } from './figures.js?v=21';
+import { initFooterGlow, initFooterLinks } from './chrome.js?v=21';
 
 const html = document.documentElement;
 const main = $('#np-main');

@@ -2,7 +2,7 @@
    A native <dialog>, so focus stays inside and the page behind is inert. Close with the button,
    Esc, or a tap outside the photo. Arrows, the arrow keys or a swipe move through a gallery.
    Focus goes back to whatever opened it. */
-import { h, reduced } from './util.js?v=20';
+import { h, reduced } from './util.js?v=21';
 
 const ICON = {
   close: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',

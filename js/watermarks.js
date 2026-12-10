@@ -163,6 +163,25 @@ function wheel() {
     <g stroke="currentColor" stroke-width="2.2">${sp}</g>${disc(100, 100, 28)}`, '', 'wm-roll');
 }
 
+/* Miles swum: a record rising out of the water like the sun, with lane waves that draw themselves underneath. */
+function swim(uid) {
+  /* a gentle sine line across the drawing, n half-waves, alternating up and down */
+  const wave = (y, amp, n = 4) => {
+    const x0 = 12, w = 176 / n;
+    let d = `M${x0} ${y}`;
+    for (let k = 0; k < n; k++) { const x = x0 + k * w, c = k % 2 ? y + amp : y - amp; d += `C${f1(x + w * .35)} ${c} ${f1(x + w * .65)} ${c} ${f1(x + w)} ${y}`; }
+    return d;
+  };
+  const line = wave(112, 10);
+  return svg(`<g clip-path="url(#${uid})"><circle cx="100" cy="104" r="72" fill="currentColor"/>${grooves(100, 104, 22, 70, 5.2)}</g>
+    <g fill="none" stroke="currentColor" stroke-linecap="round">
+      <path class="wm-draw" style="--i:1" pathLength="1" d="${line}" stroke-width="7"/>
+      <path class="wm-draw" style="--i:3" pathLength="1" d="${wave(140, 8)}" stroke-width="6"/>
+      <path class="wm-draw" style="--i:5" pathLength="1" d="${wave(166, 6)}" stroke-width="5"/>
+    </g>`,
+    `<clipPath id="${uid}"><path d="${line}V0H12Z"/></clipPath>`);
+}
+
 /* Books: an open book whose pages are ruled like grooves. The pages fan open from the spine. */
 function book() {
   const page = (side, i) => {
@@ -193,7 +212,7 @@ function mic(uid) {
 }
 
 const MARKS = {
-  heart, wave, merge, flight, rings, moon, stack, sticker, stars, route, wheel, book, mic,
+  heart, wave, merge, flight, rings, moon, stack, sticker, stars, route, wheel, swim, book, mic,
   'race-done': () => legs([1.2, 56, 13.1], true),
   'race-next': () => legs([2.4, 112, 26.2], false),
 };

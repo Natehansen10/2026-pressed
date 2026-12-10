@@ -1,16 +1,16 @@
 /* My 2026 on Vinyl. App bootstrap: cover wall, routing, sections, charts. */
-import { RECORDS, THEMES, SITE, COMING } from '../data/moments.js?v=20';
-import { shownNumbers, figureText, decimalsOf, unitWord, cardHref, pageHref, babyComing, handoff } from './figures.js?v=20';
-import { initFooterGlow, initFooterLinks } from './chrome.js?v=20';
-import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js?v=20';
-import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js?v=20';
-import { store } from './store.js?v=20';
-import { sound } from './sound.js?v=20';
-import { initTakeover } from './takeover.js?v=20';
-import { markEls } from './marks.js?v=20';
-import { narration } from './narration.js?v=20';
-import { watermarkHTML } from './watermarks.js?v=20';
-import { initPlant, crate } from './plant.js?v=20';
+import { RECORDS, THEMES, SITE, COMING } from '../data/moments.js?v=21';
+import { shownNumbers, figureText, decimalsOf, unitWord, cardHref, pageHref, babyComing, handoff } from './figures.js?v=21';
+import { initFooterGlow, initFooterLinks } from './chrome.js?v=21';
+import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js?v=21';
+import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js?v=21';
+import { store } from './store.js?v=21';
+import { sound } from './sound.js?v=21';
+import { initTakeover } from './takeover.js?v=21';
+import { markEls } from './marks.js?v=21';
+import { narration } from './narration.js?v=21';
+import { watermarkHTML } from './watermarks.js?v=21';
+import { initPlant, crate } from './plant.js?v=21';
 
 const html = document.documentElement;
 const safe = (name, fn) => { try { return fn(); } catch (e) { console.error('[' + name + ']', e); } };
@@ -277,7 +277,7 @@ function buildNumbers() {
     const t = THEMES[n.theme], fig = figureText(n), dec = decimalsOf(n), href = cardHref(n);
     const a = h('a', { class: 'nc', href, 'data-id': n.id, style: `--c-light:${t.light};--c-dark:${t.dark};--c-acc:${t.a600}` },
       h('p', { class: 'nc-top', 'aria-hidden': 'true' }, h('span', { text: 'Fig. ' + String(i + 1).padStart(2, '0') }), n.asOf ? h('span', { text: n.asOf }) : null),
-      h('p', { class: 'nc-fig' },
+      h('p', { class: fig.length > 6 ? 'nc-fig is-long' : 'nc-fig' },
         h('span', { class: 'sr-only', text: fig + (n.unit ? ' ' + unitWord(n) : '') + ', ' }),
         h('span', { class: 'n-vis', 'aria-hidden': 'true', 'data-to': n.display ? '' : String(n.value), 'data-dec': String(dec), text: fig }),
         n.unit ? h('span', { class: 'nc-unit', 'aria-hidden': 'true', text: n.unit }) : null),
