@@ -1,11 +1,12 @@
 /* number.html?n=<id>: one number, laid out like an Acquired episode page.
    Left: a cover for the number (sticky). Right: the story, a chart, highlights, the records it goes with. */
-import { RECORDS, THEMES } from '../data/moments.js?v=18';
-import { $, $$, h, esc, reduced, applyTheme } from './util.js?v=18';
-import { sleeveHTML, numberSleeveHTML, numberCoverColors } from './sleeves.js?v=18';
-import { watermarkHTML } from './watermarks.js?v=18';
-import { shownNumbers, findNumber, figureText, unitWord, sentence, pageHref, handoff } from './figures.js?v=18';
-import { initFooterGlow, initFooterLinks } from './chrome.js?v=18';
+import { RECORDS, THEMES } from '../data/moments.js?v=19';
+import { $, $$, h, esc, reduced, applyTheme } from './util.js?v=19';
+import { sleeveHTML, numberSleeveHTML, numberCoverColors } from './sleeves.js?v=19';
+import { watermarkHTML } from './watermarks.js?v=19';
+import { openLightbox } from './lightbox.js?v=19';
+import { shownNumbers, findNumber, figureText, unitWord, sentence, pageHref, handoff } from './figures.js?v=19';
+import { initFooterGlow, initFooterLinks } from './chrome.js?v=19';
 
 const html = document.documentElement;
 const main = $('#np-main');
@@ -119,7 +120,10 @@ function photoBlock(n) {
   if (!list.length) return null;
   let cur = 0;
   const main = h('img', { src: list[0].src, alt: list[0].alt || '', decoding: 'async' });
-  const frame = h('div', { class: 'np-photo-frame' }, main);
+  const EXPAND = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const frame = h('button', { type: 'button', class: 'np-photo-frame', 'aria-label': 'Open photo larger' }, main, h('span', { class: 'np-zoom', 'aria-hidden': 'true' }));
+  frame.lastChild.innerHTML = EXPAND;
+  frame.onclick = () => openLightbox(list, cur, frame);
   const cap = h('figcaption', { text: list[0].caption || '' });
   cap.hidden = !list[0].caption;
   const fig = h('figure', { class: 'np-photo' + (list.length > 1 ? ' has-thumbs' : '') }, frame);

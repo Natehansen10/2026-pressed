@@ -1,9 +1,9 @@
 /* The pressing plant (form + live preview + press animation) and the crate (shared wall of visitor records). */
-import { THEMES } from '../data/moments.js?v=18';
-import { $, $$, h, reduced, getJSON, setJSON, storage, timeAgo, toast, copyText, scrollToId, applyTheme } from './util.js?v=18';
-import { store } from './store.js?v=18';
-import { sound } from './sound.js?v=18';
-import { drawPressing, fontsReady, SLEEVES, THEME_IDS, MONTHS, MONTHS_LONG, describePressing } from './press-art.js?v=18';
+import { THEMES } from '../data/moments.js?v=19';
+import { $, $$, h, reduced, getJSON, setJSON, storage, timeAgo, toast, copyText, scrollToId, applyTheme } from './util.js?v=19';
+import { store } from './store.js?v=19';
+import { sound } from './sound.js?v=19';
+import { drawPressing, fontsReady, SLEEVES, THEME_IDS, MONTHS, MONTHS_LONG, describePressing } from './press-art.js?v=19';
 
 const PAGE = 24;
 const COOLDOWN = 60_000, MAX_PRESSES = 5;

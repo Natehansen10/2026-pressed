@@ -1,16 +1,16 @@
 /* My 2026 on Vinyl. App bootstrap: cover wall, routing, sections, charts. */
-import { RECORDS, THEMES, SITE, COMING } from '../data/moments.js?v=18';
-import { shownNumbers, figureText, decimalsOf, unitWord, cardHref, pageHref, babyComing, handoff } from './figures.js?v=18';
-import { initFooterGlow, initFooterLinks } from './chrome.js?v=18';
-import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js?v=18';
-import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js?v=18';
-import { store } from './store.js?v=18';
-import { sound } from './sound.js?v=18';
-import { initTakeover } from './takeover.js?v=18';
-import { markEls } from './marks.js?v=18';
-import { narration } from './narration.js?v=18';
-import { watermarkHTML } from './watermarks.js?v=18';
-import { initPlant, crate } from './plant.js?v=18';
+import { RECORDS, THEMES, SITE, COMING } from '../data/moments.js?v=19';
+import { shownNumbers, figureText, decimalsOf, unitWord, cardHref, pageHref, babyComing, handoff } from './figures.js?v=19';
+import { initFooterGlow, initFooterLinks } from './chrome.js?v=19';
+import { $, $$, h, esc, reduced, reduceMQ, fineMQ, Scroll, getJSON, setJSON, fmt, scrollToId, toast } from './util.js?v=19';
+import { sleeveHTML, vinylHTML, comingSVG } from './sleeves.js?v=19';
+import { store } from './store.js?v=19';
+import { sound } from './sound.js?v=19';
+import { initTakeover } from './takeover.js?v=19';
+import { markEls } from './marks.js?v=19';
+import { narration } from './narration.js?v=19';
+import { watermarkHTML } from './watermarks.js?v=19';
+import { initPlant, crate } from './plant.js?v=19';
 
 const html = document.documentElement;
 const safe = (name, fn) => { try { return fn(); } catch (e) { console.error('[' + name + ']', e); } };

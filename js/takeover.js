@@ -2,12 +2,13 @@
   Record takeover: camera zoom on the wall, sleeve FLIP into the stage, vinyl slides out,
   liner notes wipe in. Also runs "Play the year" as auto-advancing story slides.
 */
-import { RECORDS, THEMES, SITE } from '../data/moments.js?v=18';
-import { $, $$, h, esc, reduced, applyTheme, clearTheme, daysUntil, fmt } from './util.js?v=18';
-import { sleeveHTML, vinylHTML } from './sleeves.js?v=18';
-import { sound } from './sound.js?v=18';
-import { markEls } from './marks.js?v=18';
-import { narration } from './narration.js?v=18';
+import { RECORDS, THEMES, SITE } from '../data/moments.js?v=19';
+import { $, $$, h, esc, reduced, applyTheme, clearTheme, daysUntil, fmt } from './util.js?v=19';
+import { openLightbox } from './lightbox.js?v=19';
+import { sleeveHTML, vinylHTML } from './sleeves.js?v=19';
+import { sound } from './sound.js?v=19';
+import { markEls } from './marks.js?v=19';
+import { narration } from './narration.js?v=19';
 
 const END_THEME = { light: '#f3e7dc', dark: '#24100b', a400: '#e9b68f', a500: '#b4593b', a600: '#7a2a1a', cover: '#24100b' };
 const ICON = {
@@ -171,7 +172,12 @@ function fill(rec) {
   const nx = RECORDS[i + 1];
   setVoice(rec.audio, rec.title, nx && nx.audio);
   els.photo.replaceChildren();
-  if (rec.photo) els.photo.append(h('img', { src: rec.photo, alt: rec.photoAlt || `Photo for ${rec.title}`, loading: 'lazy' }));
+  if (rec.photo) {
+    const alt = rec.photoAlt || `Photo for ${rec.title}`;
+    const b = h('button', { type: 'button', class: 'tk-photo-btn', 'aria-label': `Open photo larger: ${alt}` }, h('img', { src: rec.photo, alt: '', loading: 'lazy' }));
+    b.onclick = e => { e.stopPropagation(); openLightbox([{ src: rec.photo, alt }], 0, b); };
+    els.photo.append(b);
+  }
   els.sleeve.innerHTML = sleeveHTML(rec, { label: true });
   els.vinyl.innerHTML = vinylHTML(rec);
   els.progress.forEach((li, k) => { li.className = k < i ? 'is-done' : k === i ? 'is-cur' : ''; li.style.removeProperty('--p'); });
