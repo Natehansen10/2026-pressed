@@ -25,10 +25,12 @@
     mark        optional. A faint drawing behind the card's figure, in the card's color.
                 Drawn in js/watermarks.js. Available: heart, wave, merge, flight, rings,
                 moon, stack, sticker, stars, route, wheel, book, mic, race-done, race-next.
-    photo       optional. A photo for the number's page, shown under the story in a 4:3 frame.
-                Put the file in assets/numbers/ and set e.g. photo: 'assets/numbers/heart.jpg'.
-                '' leaves it off (no empty box). photoAlt says what is in it, for screen readers.
-                photoCaption is an optional line under it.
+    photos      optional. Photos for the number's page, shown under the story: the first one large,
+                the rest as thumbnails that swap in. Files go in assets/numbers/.
+                  photos: [{ src: 'assets/numbers/heart-1.jpg', alt: 'What is in the photo', caption: '' }]
+                alt is for screen readers; caption is an optional line under the photo.
+                For a single photo you can instead set photo / photoAlt / photoCaption.
+                Empty leaves it off (no empty box).
     href        optional. Send the card somewhere else instead of the number's page,
                 e.g. 'listening.html' (only used once data/listening.js has something in it).
 
@@ -81,7 +83,12 @@ export const NUMBERS = [
   },
   {
     id: 'weddings', value: 2, unit: '', label: 'Family weddings',
-    source: '', asOf: '', theme: 'coral', mark: 'rings', photo: '', photoAlt: '',
+    source: '', asOf: '', theme: 'coral', mark: 'rings',
+    photos: [
+      { src: 'assets/numbers/weddings-1.jpg', alt: 'Lydia and me outside the temple on a wedding day' },
+      { src: 'assets/numbers/weddings-2.jpg', alt: 'Lydia and me dressed up for a wedding' },
+      { src: 'assets/numbers/weddings-3.jpg', alt: 'Lydia and me on a cliff above the ocean' },
+    ],
     story: ["My sister got married this year, and so did Lydia's brother."],
     series: null, highlights: [], related: [],
   },
@@ -110,7 +117,14 @@ export const NUMBERS = [
   },
   {
     id: 'miles703', value: 70.3, unit: 'mi', label: 'Raced in one day',
-    source: 'Ironman 70.3 Boulder', asOf: 'Jun 2026', theme: 'sage', mark: 'race-done', photo: '', photoAlt: '',
+    source: 'Ironman 70.3 Boulder', asOf: 'Jun 2026', theme: 'sage', mark: 'race-done',
+    photos: [
+      { src: 'assets/numbers/miles703-1.jpg', alt: 'Crossing the finish line at Ironman 70.3 Boulder' },
+      { src: 'assets/numbers/miles703-2.jpg', alt: 'The crowd at the swim start' },
+      { src: 'assets/numbers/miles703-3.jpg', alt: 'Running down the finish chute' },
+      { src: 'assets/numbers/miles703-4.jpg', alt: 'Out on the run course' },
+      { src: 'assets/numbers/miles703-5.jpg', alt: 'Lying in the grass after the finish' },
+    ],
     story: ['Finished Ironman 70.3 Boulder. 1.2 mile swim, 56 mile bike, 13.1 mile run.'],
     series: null,
     highlights: [{ value: '1.2', label: 'mile swim' }, { value: '56', label: 'mile bike' }, { value: '13.1', label: 'mile run' }],
@@ -118,13 +132,19 @@ export const NUMBERS = [
   },
   {
     id: 'sold', value: 1, unit: '', label: 'Business sold',
-    source: '', asOf: 'May 2026', theme: 'coral', mark: 'sticker', photo: '', photoAlt: '',
+    source: '', asOf: 'May 2026', theme: 'coral', mark: 'sticker',
+    photos: [
+      { src: 'assets/numbers/sold-1.jpg', alt: 'Lydia and me by the Lyds Skin Bar sign' },
+    ],
     story: ['Lyds Skin Bar, the skin care business my wife Lydia and I co-founded in August 2022, sold in May 2026.'],
     series: null, highlights: [], related: ['sold'],
   },
   {
     id: 'reviews', value: 230, unit: '', label: 'Reviews at 5.0',
-    source: 'Lyds Skin Bar on Google', asOf: 'May 2026', theme: 'coral', mark: 'stars', photo: '', photoAlt: '',
+    source: 'Lyds Skin Bar on Google', asOf: 'May 2026', theme: 'coral', mark: 'stars',
+    photos: [
+      { src: 'assets/numbers/reviews-1.jpg', alt: 'A treatment room at Lyds Skin Bar' },
+    ],
     story: [],
     series: null,
     highlights: [{ value: '5.0', label: 'Google rating' }],

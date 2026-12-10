@@ -1,11 +1,11 @@
 /* number.html?n=<id>: one number, laid out like an Acquired episode page.
    Left: a cover for the number (sticky). Right: the story, a chart, highlights, the records it goes with. */
-import { RECORDS, THEMES } from '../data/moments.js?v=16';
-import { $, $$, h, esc, reduced, applyTheme } from './util.js?v=16';
-import { sleeveHTML, numberSleeveHTML, numberCoverColors } from './sleeves.js?v=16';
-import { watermarkHTML } from './watermarks.js?v=16';
-import { shownNumbers, findNumber, figureText, unitWord, sentence, pageHref, handoff } from './figures.js?v=16';
-import { initFooterGlow, initFooterLinks } from './chrome.js?v=16';
+import { RECORDS, THEMES } from '../data/moments.js?v=17';
+import { $, $$, h, esc, reduced, applyTheme } from './util.js?v=17';
+import { sleeveHTML, numberSleeveHTML, numberCoverColors } from './sleeves.js?v=17';
+import { watermarkHTML } from './watermarks.js?v=17';
+import { shownNumbers, findNumber, figureText, unitWord, sentence, pageHref, handoff } from './figures.js?v=17';
+import { initFooterGlow, initFooterLinks } from './chrome.js?v=17';
 
 const html = document.documentElement;
 const main = $('#np-main');
@@ -107,13 +107,48 @@ function renderMissing() {
     h('a', { class: 'btn btn-big', href: 'index.html#numbers' }, h('span', { text: 'Back to the year' }))));
 }
 
-/* the number's photo, if it has one. A photo that fails to load takes its frame with it. */
+/* The number's photos: one large, the rest as thumbnails that swap into the frame.
+   numbers.js gives either photos: [{ src, alt, caption }] or a single photo / photoAlt / photoCaption.
+   Nothing shows until there is at least one; a photo that fails to load drops out. */
+function photoList(n) {
+  if (Array.isArray(n.photos) && n.photos.length) return n.photos.filter(p => p && p.src);
+  return n.photo ? [{ src: n.photo, alt: n.photoAlt || '', caption: n.photoCaption || '' }] : [];
+}
 function photoBlock(n) {
-  if (!n.photo) return null;
-  const img = h('img', { src: n.photo, alt: n.photoAlt || '', loading: 'lazy', decoding: 'async' });
-  const fig = h('figure', { class: 'np-photo' }, h('div', { class: 'np-photo-frame' }, img), n.photoCaption ? h('figcaption', { text: n.photoCaption }) : null);
-  img.addEventListener('error', () => fig.remove());
-  if (!reduced()) { fig.classList.add('is-pre'); const show = () => requestAnimationFrame(() => fig.classList.remove('is-pre')); img.complete && img.naturalWidth ? show() : img.addEventListener('load', show); }
+  const list = photoList(n);
+  if (!list.length) return null;
+  let cur = 0;
+  const main = h('img', { src: list[0].src, alt: list[0].alt || '', decoding: 'async' });
+  const frame = h('div', { class: 'np-photo-frame' }, main);
+  const cap = h('figcaption', { text: list[0].caption || '' });
+  cap.hidden = !list[0].caption;
+  const fig = h('figure', { class: 'np-photo' + (list.length > 1 ? ' has-thumbs' : '') }, frame);
+  // portrait photos get a taller frame (4:5), everything else 4:3, so the frame never jumps between photos
+  const setShape = () => fig.classList.toggle('is-tall', main.naturalHeight > main.naturalWidth * 1.05);
+  main.addEventListener('load', setShape, { once: true });
+  main.addEventListener('error', () => { if (list.length === 1) fig.remove(); });
+  if (list.length > 1) {
+    const btns = list.map((p, i) => {
+      const b = h('button', { type: 'button', class: 'np-thumb', 'aria-label': `Show photo ${i + 1} of ${list.length}${p.alt ? ': ' + p.alt : ''}`, 'aria-pressed': String(i === 0) },
+        h('img', { src: p.src, alt: '', loading: 'lazy', decoding: 'async' }));
+      b.querySelector('img').addEventListener('error', () => b.remove());
+      b.onclick = () => show(i);
+      return b;
+    });
+    const show = i => {
+      if (i === cur) return;
+      cur = i; const p = list[i];
+      btns.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      cap.textContent = p.caption || ''; cap.hidden = !p.caption;
+      const swap = () => { main.src = p.src; main.alt = p.alt || ''; };
+      if (reduced()) return swap();
+      main.classList.add('is-out');
+      setTimeout(() => { swap(); const done = () => requestAnimationFrame(() => main.classList.remove('is-out')); main.complete ? done() : main.addEventListener('load', done, { once: true }); }, 220);
+    };
+    fig.append(h('div', { class: 'np-thumbs', role: 'group', 'aria-label': 'Photos' }, ...btns));
+  }
+  fig.append(cap);
+  if (!reduced()) { fig.classList.add('is-pre'); const go = () => requestAnimationFrame(() => fig.classList.remove('is-pre')); main.complete && main.naturalWidth ? go() : main.addEventListener('load', go, { once: true }); }
   return fig;
 }
 

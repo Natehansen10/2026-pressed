@@ -993,13 +993,21 @@ main.np { background: transparent; }
 .np-cover { width: 100%; max-width: 520px; aspect-ratio: 1; border-radius: var(--r-xs); overflow: hidden; box-shadow: 0 34px 60px -32px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .22); }
 .np-cover { cursor: default; }
 .np-cover .wm-box { overflow: visible; }
-/* the number's photo (numbers.js photo). Left off the page until there is one. */
 .np-photo { max-width: 640px; margin: clamp(32px, 4vw, 48px) 0 0; }
+.np-photo.is-tall { max-width: 520px; }
 .np-photo-frame { aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-base); background: color-mix(in srgb, var(--t-light) 8%, transparent); box-shadow: 0 30px 60px -36px rgba(0, 0, 0, .55); }
-.np-photo-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.np-photo.is-tall .np-photo-frame { aspect-ratio: 4 / 5; }
+.np-photo-frame img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .22s ease, transform 1.6s cubic-bezier(.22, 1, .36, 1); }
+.np-photo-frame img.is-out { opacity: 0; transition-duration: .22s; }
+.np-photo.is-pre .np-photo-frame img { opacity: 0; transform: scale(1.04); transition-duration: 1s, 1.6s; }
+.np-thumbs { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; padding: 2px; }
+.np-thumb { flex: 0 0 64px; height: 64px; padding: 0; border: 0; border-radius: var(--r-xs); overflow: hidden; background: none; cursor: pointer; opacity: .5; outline-offset: 2px; transition: opacity .3s var(--ease-hover); box-shadow: inset 0 0 0 1px var(--fg-10); }
+.np-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.np-thumb:hover { opacity: .85; }
+.np-thumb[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--t-400); }
+.np-thumb:focus-visible { outline: 2px solid var(--foreground); }
 .np-photo figcaption { margin-top: 12px; font: italic 400 16px/1.4 var(--font-body); color: var(--fg-60); }
-.np-photo.is-pre .np-photo-frame img { opacity: 0; transform: scale(1.04); }
-.np-photo-frame img { transition: opacity 1s var(--ease-fade, ease), transform 1.6s cubic-bezier(.22, 1, .36, 1); }
+@media (max-width: 599px) { .np-thumb { flex-basis: 56px; height: 56px; } }
 .np-kicker { max-width: 520px; margin-top: 26px; display: flex; justify-content: space-between; gap: 12px; font: 500 14px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-60); }
 .np-title { max-width: 520px; margin-top: 12px; font-size: clamp(40px, 4.6vw, 68px); text-wrap: balance; }
 .np-title:focus { outline: none; }

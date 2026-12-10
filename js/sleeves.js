@@ -3,10 +3,10 @@
   Shared label system: catalog number + side/track in Barlow Condensed along the foot,
   the label mark (a small record) beside it, paper grain + ring wear added in CSS (.sleeve).
 */
-import { THEMES, RECORDS } from '../data/moments.js?v=16';
+import { THEMES, RECORDS } from '../data/moments.js?v=17';
 /* "No. 3 of 7": position in the collection (display only) */
 const recNo = rec => Math.max(1, RECORDS.findIndex(r => r.id === rec.id) + 1);
-import { esc } from './util.js?v=16';
+import { esc } from './util.js?v=17';
 
 let uidN = 0;
 const U = () => 's' + (++uidN);
